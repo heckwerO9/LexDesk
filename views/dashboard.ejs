@@ -8,9 +8,9 @@
 </head>
 <body>
   <div class="layout">
-    <%- include('sidebar') %>
+    <%- include('partials/sidebar') %>
     <div class="main">
-      <%- include('topbar') %>
+      <%- include('partials/topbar') %>
       <main class="content">
 
         <div class="page-actions">
@@ -177,7 +177,7 @@
               <a class="btn btn-secondary btn-sm" href="/hearings">View all</a>
             </div>
             <div class="hearing-list">
-              <% const upcoming = hearings.filter(h => new Date(h.hearing_date) >= new Date()).sort(function(a,b){return new Date(a.hearing_date) - new Date(b.hearing_date);}).slice(0, 6); %>
+              <% const sortedUpcoming = hearings.filter(h => new Date(h.hearing_date) >= new Date()).sort(function(a,b){return new Date(a.hearing_date) - new Date(b.hearing_date);}).slice(0, 6); %>
               <% if (upcoming.length === 0) { %>
                 <div class="empty-state">No upcoming hearings scheduled.</div>
               <% } %>
