@@ -12,11 +12,5 @@
       "methods": ["GET", "POST"],
       "destination": "server.js"
     }
-  ],
-  "env": {
-    "DATABASE_URL": "",
-    "TURSO_AUTH_TOKEN": "",
-    "SESSION_SECRET": "",
-    "REDIS_URL": ""
-  }
+  ]
 }

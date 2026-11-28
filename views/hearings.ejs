@@ -1,63 +1,94 @@
-<%- include('partials/shell-start') %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hearing Calendar · LexDesk</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <%- include('sidebar') %>
+    <div class="main">
+      <%- include('topbar') %>
+      <main class="content">
 
-<div class="page-actions">
-  <div>
-    <h2>Hearing Calendar</h2>
-    <div class="sub"><%= hearings.length %> hearing<%= hearings.length === 1 ? '' : 's' %> <%= scope === 'upcoming' ? 'upcoming' : 'on record' %></div>
-  </div>
-  <div class="action-group">
-    <a class="btn btn-secondary" href="/hearings?scope=<%= scope === 'upcoming' ? 'all' : 'upcoming' %>">
-      <%= scope === 'upcoming' ? 'Show all hearings' : 'Show upcoming only' %>
-    </a>
-    <a class="btn btn-primary" href="/hearings/new">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      Schedule Hearing
-    </a>
-  </div>
-</div>
+        <div class="page-actions">
+          <div>
+            <h2>Hearing Calendar</h2>
+            <div class="sub"><%= LexDesk.getHearings().length %> hearing<%= LexDesk.getHearings().length === 1 ? '' : 's' %> <%= scope === 'upcoming' ? 'upcoming' : 'on record' %></div>
+          </div>
+          <div class="action-group">
+            <a class="btn btn-secondary" href="/hearings?scope=<%= scope === 'upcoming' ? 'all' : 'upcoming' %>">
+              <%= scope === 'upcoming' ? 'Show all hearings' : 'Show upcoming only' %>
+            </a>
+            <a class="btn btn-primary" href="/hearings/new">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              Schedule Hearing
+            </a>
+          </div>
+        </div>
 
-<div class="card">
-  <div class="table-wrap">
-    <table class="data">
-      <thead>
-        <tr>
-          <th>Date</th>
-          <th>Time</th>
-          <th>Case</th>
-          <th>Court / Room</th>
-          <th>Purpose</th>
-          <th>Notes</th>
-          <th class="text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% if (hearings.length === 0) { %>
-          <tr><td colspan="7"><div class="empty-state">No hearings found. <a href="/hearings/new">Schedule one</a>.</div></td></tr>
-        <% } %>
-        <% hearings.forEach(function (h) { %>
-          <tr>
-            <td class="cell-nowrap"><%= formatDate(h.hearing_date) %></td>
-            <td class="cell-nowrap"><%= h.hearing_time || '—' %></td>
-            <td>
-              <div class="cell-main"><a href="/cases/<%= h.case_id %>"><%= h.case_title %></a></div>
-              <div class="cell-sub mono"><%= h.case_number %></div>
-            </td>
-            <td><%= h.court_room || h.case_court || '—' %></td>
-            <td><%= h.purpose || '—' %></td>
-            <td class="text-muted"><%= h.notes || '—' %></td>
-            <td>
-              <div class="actions" style="justify-content: flex-end;">
-                <a class="btn btn-secondary btn-sm" href="/hearings/<%= h.id %>/edit">Edit</a>
-                <form method="post" action="/hearings/<%= h.id %>/delete" data-confirm="Delete this hearing?">
-                  <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                </form>
-              </div>
-            </td>
-          </tr>
-        <% }); %>
-      </tbody>
-    </table>
-  </div>
-</div>
+        <div class="card">
+          <div class="table-wrap">
+            <table class="data">
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Time</th>
+                  <th>Case</th>
+                  <th>Court / Room</th>
+                  <th>Purpose</th>
+                  <th>Notes</th>
+                  <th class="text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <% const hearings = LexDesk.getHearings(); const scope = <%= JSON.stringify(typeof scope !== 'undefined' && scope ? scope : 'upcoming') %>; const filtered = scope === 'all' ? hearings : hearings.filter(function(h) { return new Date(h.hearing_date) >= new Date(); }); %>
+                <% if (filtered.length === 0) { %>
+                  <tr><td colspan="7"><div class="empty-state">No hearings found. <a href="/hearings/new">Schedule one</a>.</div></td></tr>
+                <% } %>
+                <% filtered.forEach(function (h) { %>
+                  <tr>
+                    <td class="cell-nowrap"><%= formatDate(h.hearing_date) %></td>
+                    <td class="cell-nowrap"><%= h.hearing_time || '—' %></td>
+                    <td>
+                      <div class="cell-main"><a href="/cases/<%= h.case_id %>"><%= h.case_title %></a></div>
+                      <div class="cell-sub mono"><%= h.case_number %></div>
+                    </td>
+                    <td><%= h.court_room || h.case_court || '—' %></td>
+                    <td><%= h.purpose || '—' %></td>
+                    <td class="text-muted"><%= h.notes || '—' %></td>
+                    <td>
+                      <div class="actions" style="justify-content: flex-end;">
+                        <a class="btn btn-secondary btn-sm" href="/hearings/<%= h.id %>/edit">Edit</a>
+                        <form method="post" action="/hearings/<%= h.id %>/delete" data-confirm="Delete this hearing?">
+                          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                      </div>
+                    </td>
+                  </tr>
+                <% }); %>
+              </tbody>
+            </table>
+          </div>
+        </div>
 
-<%- include('partials/shell-end') %>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    LexDesk.initStorage();
+    const currentUser = LexDesk.getCurrentUser();
+    if (!currentUser) {
+      window.location.href = '/';
+    }
+    window.user = {
+      role: currentUser.role,
+      fullName: currentUser.fullName
+    };
+    window.pathExt = LexDesk.pathExt;
+  </script>
+</body>
+</html>

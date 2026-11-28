@@ -1,72 +1,104 @@
-<%- include('partials/shell-start') %>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Client Directory · LexDesk</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="layout">
+    <%- include('sidebar') %>
+    <div class="main">
+      <%- include('topbar') %>
+      <main class="content">
 
-<div class="page-actions">
-  <div>
-    <h2>Client Directory</h2>
-    <div class="sub"><%= clients.length %> client<%= clients.length === 1 ? '' : 's' %> shown</div>
-  </div>
-  <div class="action-group">
-    <a class="btn btn-primary" href="/clients/new">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-      New Client
-    </a>
-  </div>
-</div>
+        <div class="page-actions">
+          <div>
+            <h2>Client Directory</h2>
+            <div class="sub"><%= LexDesk.getClients().length %> client<%= LexDesk.getClients().length === 1 ? '' : 's' %> shown</div>
+          </div>
+          <div class="action-group">
+            <a class="btn btn-primary" href="/clients/new">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+              New Client
+            </a>
+          </div>
+        </div>
 
-<div class="card">
-  <form class="filter-bar" method="get" action="/clients">
-    <div class="filter-field">
-      <label for="search">Search clients</label>
-      <input id="search" type="text" name="search" value="<%= search %>" placeholder="Name, email or phone…">
+        <div class="card">
+          <form class="filter-bar" method="get" action="/clients">
+            <div class="filter-field">
+              <label for="search">Search clients</label>
+              <input id="search" type="text" name="search" value="<%= typeof search !== 'undefined' && search ? search : '' %>" placeholder="Name, email or phone…">
+            </div>
+            <div class="action-group">
+              <button class="btn btn-primary" type="submit">Search</button>
+              <a class="btn btn-secondary" href="/clients">Reset</a>
+            </div>
+          </form>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data">
+            <thead>
+              <tr>
+                <th>Client</th>
+                <th>Contact</th>
+                <th>Type</th>
+                <th>Cases</th>
+                <th class="text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              <% const clients = LexDesk.getClients(); %>
+              <% if (clients.length === 0) { %>
+                <tr><td colspan="5"><div class="empty-state">No clients found. <a href="/clients/new">Add a client</a>.</div></td></tr>
+              <% } %>
+              <% clients.forEach(function (cl) { %>
+                <tr>
+                  <td>
+                    <div class="cell-main"><%= cl.full_name %></div>
+                    <div class="cell-sub"><%= cl.address || 'No address on file' %></div>
+                  </td>
+                  <td>
+                    <div><%= cl.email || '—' %></div>
+                    <div class="cell-sub"><%= cl.phone || '—' %></div>
+                  </td>
+                  <td><%= cl.client_type %></td>
+                  <td><%= cl.case_count || 0 %> case<%= (cl.case_count || 0) === 1 ? '' : 's' %></span></td>
+                  <td>
+                    <div class="actions" style="justify-content: flex-end;">
+                      <a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Edit</a>
+                      <% if (canDelete) { %>
+                        <form method="post" action="/clients/<%= cl.id %>/delete" data-confirm="Delete client <%= cl.full_name %>?">
+                          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                        </form>
+                      <% } %>
+                    </div>
+                  </td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
+        </div>
+
+      </main>
     </div>
-    <div class="action-group">
-      <button class="btn btn-primary" type="submit">Search</button>
-      <a class="btn btn-secondary" href="/clients">Reset</a>
-    </div>
-  </form>
-
-  <div class="table-wrap">
-    <table class="data">
-      <thead>
-        <tr>
-          <th>Client</th>
-          <th>Contact</th>
-          <th>Type</th>
-          <th>Cases</th>
-          <th class="text-right">Actions</th>
-        </tr>
-      </thead>
-      <tbody>
-        <% if (clients.length === 0) { %>
-          <tr><td colspan="5"><div class="empty-state">No clients found. <a href="/clients/new">Add a client</a>.</div></td></tr>
-        <% } %>
-        <% clients.forEach(function (cl) { %>
-          <tr>
-            <td>
-              <div class="cell-main"><%= cl.full_name %></div>
-              <div class="cell-sub"><%= cl.address || 'No address on file' %></div>
-            </td>
-            <td>
-              <div><%= cl.email || '—' %></div>
-              <div class="cell-sub"><%= cl.phone || '—' %></div>
-            </td>
-            <td><%= cl.client_type %></td>
-            <td><span class="badge badge-role"><%= cl.case_count %> case<%= cl.case_count === 1 ? '' : 's' %></span></td>
-            <td>
-              <div class="actions" style="justify-content: flex-end;">
-                <a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Edit</a>
-                <% if (canDelete) { %>
-                  <form method="post" action="/clients/<%= cl.id %>/delete" data-confirm="Delete client <%= cl.full_name %>?">
-                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                  </form>
-                <% } %>
-              </div>
-            </td>
-          </tr>
-        <% }); %>
-      </tbody>
-    </table>
   </div>
-</div>
 
-<%- include('partials/shell-end') %>
+  <script>
+    LexDesk.initStorage();
+    const currentUser = LexDesk.getCurrentUser();
+    if (!currentUser) {
+      window.location.href = '/';
+    }
+    window.user = {
+      role: currentUser.role,
+      fullName: currentUser.fullName
+    };
+    window.canDelete = currentUser.role === 'ADMIN' || currentUser.role === 'ADVOCATE';
+    window.pathExt = LexDesk.pathExt;
+  </script>
+</body>
+</html>

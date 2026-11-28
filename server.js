@@ -1,92 +1,88 @@
 'use strict';
 
 const express = require('express');
-const session = require('express-session');
 const path = require('path');
-const { initDB, setupSchema } = require('./db');
-const { flash, viewLocals } = require('./middleware');
-
-const authRoutes = require('./routes/auth');
-const dashboardRoutes = require('./routes/dashboard');
-const caseRoutes = require('./routes/cases');
-const clientRoutes = require('./routes/clients');
-const hearingRoutes = require('./routes/hearings');
-const documentRoutes = require('./routes/documents');
-const searchRoutes = require('./routes/search');
 
 const app = express();
-const PORT = Number(process.env.PORT) || 3000;
 
+// Essential middleware
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
+app.use(express.static(path.join(__dirname, 'public')));
+
+// EJS configuration
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
 
-app.use(express.urlencoded({ extended: true }));
-app.use(express.static(path.join(__dirname, 'public')));
+// Minimal in-memory user store (matches demo accounts)
+const DEMO_USERS = [
+  { id: 1, username: 'admin', password: 'admin123', fullName: 'Admin User', role: 'ADMIN' },
+  { id: 2, username: 'advocate', password: 'advocate123', fullName: 'Advocate User', role: 'ADVOCATE' },
+  { id: 3, username: 'staff', password: 'staff123', fullName: 'Staff User', role: 'STAFF' }
+];
+let serverUsers = DEMO_USERS;
 
-// Initialize database and schema
-initDB().then(async () => {
-  if (process.env.NODE_ENV !== 'test') {
-    await setupSchema();
+// Authentication routes
+
+// Login — validates against demo users and signals client-side auth
+app.post('/login', (req, res) => {
+  const username = String(req.body.username || '').trim();
+  const password = String(req.body.password || '');
+
+  const user = serverUsers.find(u => u.username === username && u.password === password);
+  if (user) {
+    // Signal client-side: redirect to dashboard
+    // Client-side LexDesk login handler will set localStorage 'lexdesk_currentUser'
+    return res.redirect('/dashboard');
+  } else {
+    return res.status(401).render('login', { title: 'Sign in', error: 'Invalid username or password.', notice: null });
   }
 });
 
-// Session store - use Redis (Vercel KV) if available, otherwise memory store
-let sessionStore;
-try {
-  const RedisStore = require('connect-redis')(session);
-  const redisUrl = process.env.REDIS_URL;
-  if (redisUrl) {
-    sessionStore = new RedisStore({ host: redisUrl });
-    console.log('Using Redis session store');
-  }
-} catch (e) {
-  console.warn('Redis not available, using memory store for sessions');
-  sessionStore = null;
-}
+// Logout — signal client-side to clear auth state
+app.get('/logout', (req, res) => {
+  res.clearCookie('lexdesk.sid');
+  return res.redirect('/');
+});
 
-app.use(
-  session({
-    name: 'lexdesk.sid',
-    secret: process.env.SESSION_SECRET || 'lexdesk-local-demo-secret-change-me',
-    resave: false,
-    saveUninitialized: false,
-    cookie: {
-      httpOnly: true,
-      sameSite: 'lax',
-      maxAge: 8 * 60 * 60 * 1000,
-      // Use store if available
-      ...(sessionStore ? { store: sessionStore } : {})
-    }
-  })
-);
-
-app.use(flash);
-app.use(viewLocals);
+// Page routes — all read from client-side localStorage via LexDesk
 
 app.get('/', (req, res) => {
-  res.redirect(req.session.user ? '/dashboard' : '/login');
+  return res.render('login', { title: 'LexDesk Login' });
 });
 
-app.use(authRoutes);
-app.use(dashboardRoutes);
-app.use(caseRoutes);
-app.use(clientRoutes);
-app.use(hearingRoutes);
-app.use(documentRoutes);
-app.use(searchRoutes);
+app.get('/dashboard', (req, res) => {
+  return res.render('dashboard', { title: 'Dashboard' });
+});
 
-// 404
+app.get('/clients', (req, res) => {
+  return res.render('clients', { title: 'Clients' });
+});
+
+app.get('/cases', (req, res) => {
+  return res.render('cases', { title: 'Cases' });
+});
+
+app.get('/hearings', (req, res) => {
+  return res.render('hearings', { title: 'Hearings' });
+});
+
+app.get('/documents', (req, res) => {
+  return res.render('documents', { title: 'Documents' });
+});
+
+// Catch-all 404
 app.use((req, res) => {
   res.status(404).render('error', {
     title: 'Page not found',
     status: 404,
     message: 'The page you are looking for does not exist or has been moved.',
-    user: req.session.user || null
+    user: null
   });
 });
 
-// 500 / unexpected errors
+// Error handler
 app.use((err, req, res, next) => {
   console.error('[LexDesk] Unhandled error:', err);
   if (res.headersSent) return next(err);
@@ -94,18 +90,18 @@ app.use((err, req, res, next) => {
     title: 'Something went wrong',
     status: 500,
     message: 'An unexpected error occurred. Please try again.',
-    user: req.session.user || null
+    user: null
   });
 });
 
 // Export app for Vercel serverless functions
 // Keep app.listen() for local npm start compatibility
 if (require.main === module) {
+  const PORT = Number(process.env.PORT) || 3000;
   app.listen(PORT, () => {
     console.log(`LexDesk Legal Case Management running at http://localhost:${PORT}`);
     console.log('Demo accounts: admin/admin123, advocate/advocate123, staff/staff123');
   });
 } else {
-  // Vercel serverless function export
   module.exports = app;
 }

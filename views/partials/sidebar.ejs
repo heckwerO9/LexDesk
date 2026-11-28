@@ -1,27 +1,21 @@
 <%
-  const initials = (user && user.fullName ? user.fullName : '?')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((part) => part[0].toUpperCase())
-    .join('');
-  const onDashboard = ['/dashboard', '/advocate-dashboard', '/staff-dashboard'].includes(currentPath);
-  const navItems = [
-    { href: '/dashboard', label: 'Dashboard', active: onDashboard,
-      icon: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>' },
-    { href: '/cases', label: 'Cases', active: currentPath.startsWith('/cases'),
-      icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>' },
-    { href: '/clients', label: 'Clients', active: currentPath.startsWith('/clients'),
-      icon: '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>' },
-    { href: '/hearings', label: 'Hearings', active: currentPath.startsWith('/hearings'),
-      icon: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M8 13h3M8 17h6"/>' },
-    { href: '/documents', label: 'Documents', active: currentPath.startsWith('/documents'),
-      icon: '<path d="M14 2.5H6.5A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V8.5z"/><path d="M14 2.5v6h6"/><path d="M8.5 13h7M8.5 17h5"/>' },
-    { href: '/search', label: 'Search', active: currentPath.startsWith('/search'),
-      icon: '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/>' }
-  ];
+// Demo users - kept for reference; actual auth is client-side localStorage
+const DEMO_USERS = [
+  { id: 1, username: 'admin', password: 'admin123', fullName: 'Admin User', role: 'ADMIN' },
+  { id: 2, username: 'advocate', password: 'advocate123', fullName: 'Advocate User', role: 'ADVOCATE' },
+  { id: 3, username: 'staff', password: 'staff123', fullName: 'Staff User', role: 'STAFF' }
+];
 %>
 <aside class="sidebar" id="sidebar">
+  <%
+    const user = window.user || {};
+    const initials = (user.fullName ? user.fullName : '?')
+      .split(/\s+/)
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((part) => part[0].toUpperCase())
+      .join('');
+  %>
   <a class="brand" href="/dashboard">
     <span class="brand-mark">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -36,6 +30,21 @@
 
   <div class="nav-label">Workspace</div>
   <nav class="nav">
+    <% const navItems = [
+      { href: '/dashboard', label: 'Dashboard', active: window.location.pathname.includes('/dashboard'),
+        icon: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>' },
+      { href: '/cases', label: 'Cases', active: window.location.pathname.includes('/cases'),
+        icon: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/>' },
+      { href: '/clients', label: 'Clients', active: window.location.pathname.includes('/clients'),
+        icon: '<circle cx="9" cy="8" r="3.2"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.2 3.2 0 0 1 0 6.4"/><path d="M17.5 14.2A6.5 6.5 0 0 1 21.5 20"/>' },
+      { href: '/hearings', label: 'Hearings', active: window.location.pathname.includes('/hearings'),
+        icon: '<rect x="3" y="4.5" width="18" height="16" rx="2"/><path d="M8 2.5v4M16 2.5v4M3 9.5h18"/><path d="M8 13h3M8 17h6"/>' },
+      { href: '/documents', label: 'Documents', active: window.location.pathname.includes('/documents'),
+        icon: '<path d="M14 2.5H6.5A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V8.5z"/><path d="M14 2.5v6h6"/><path d="M8.5 13h7M8.5 17h5"/>' },
+      { href: '/search', label: 'Search', active: window.location.pathname.includes('/search'),
+        icon: '<circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/>'
+      }
+    ]; %>
     <% navItems.forEach(function (item) { %>
       <a class="nav-link <%= item.active ? 'active' : '' %>" href="<%= item.href %>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><%- item.icon %></svg>
@@ -60,8 +69,8 @@
     <div class="sidebar-user">
       <span class="avatar"><%= initials %></span>
       <span>
-        <span class="sidebar-user-name"><%= user ? user.fullName : 'Guest' %></span>
-        <span class="sidebar-user-role"><%= user ? user.role : '' %></span>
+        <span class="sidebar-user-name"><%= user.fullName || 'Guest' %></span>
+        <span class="sidebar-user-role"><%= user.role || '' %></span>
       </span>
     </div>
     <form method="post" action="/logout">
