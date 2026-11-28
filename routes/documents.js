@@ -1,19 +1,16 @@
 'use strict';
 
-const express = require('express');
+const { all: allQ, getQ, execute: executeQ } = require('../db');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
-const { db, nowIso, UPLOAD_DIR } = require('../db');
 const { requireAuth } = require('../middleware');
-
-const router = express.Router();
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.jpg', '.jpeg', '.png', '.xls', '.xlsx'];
 
 const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, UPLOAD_DIR),
+  destination: (req, file, cb) => cb(null, path.join(__dirname, '..', 'uploads')),
   filename: (req, file, cb) => {
     const ext = path.extname(file.originalname).toLowerCase();
     cb(null, `${Date.now()}-${crypto.randomBytes(6).toString('hex')}${ext}`);
@@ -33,13 +30,12 @@ const upload = multer({
 });
 
 function caseOptions() {
-  return db.prepare('SELECT id, case_number, case_title FROM cases ORDER BY id DESC').all();
+  return allQ('SELECT id, case_number, case_title FROM cases ORDER BY id DESC').all;
 }
 
-router.get('/documents', requireAuth, (req, res) => {
+router.get('/documents', requireAuth, async (req, res) => {
   const caseId = Number(req.query.case_id) || null;
-  let sql = `SELECT d.*, c.case_number, c.case_title
-               FROM documents d LEFT JOIN cases c ON c.id = d.case_id`;
+  let sql = `SELECT d.*, c.case_number, c.case_title FROM documents d LEFT JOIN cases c ON c.id = d.case_id`;
   const params = [];
   if (caseId) {
     sql += ' WHERE d.case_id = ?';
@@ -47,16 +43,17 @@ router.get('/documents', requireAuth, (req, res) => {
   }
   sql += ' ORDER BY d.id DESC';
 
+  const rows = await allQ(sql, ...params);
   res.render('documents', {
     title: 'Documents',
-    documents: db.prepare(sql).all(...params),
+    documents: rows,
     cases: caseOptions(),
     caseId
   });
 });
 
-router.post('/documents/upload', requireAuth, (req, res, next) => {
-  upload.single('file')(req, res, (err) => {
+router.post('/documents/upload', requireAuth, async (req, res, next) => {
+  upload.single('file')(req, res, async (err) => {
     if (err) {
       req.flash('error', err.message || 'Upload failed.');
       return res.redirect('/documents');
@@ -73,17 +70,18 @@ router.post('/documents/upload', requireAuth, (req, res, next) => {
       return res.redirect('/documents');
     }
 
-    db.prepare(
+    await executeQ(
       `INSERT INTO documents (case_id, original_name, stored_name, mime_type, file_size, uploaded_by, uploaded_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?)`
-    ).run(
-      caseId,
-      req.file.originalname,
-      req.file.filename,
-      req.file.mimetype,
-      req.file.size,
-      req.session.user.username,
-      nowIso()
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        caseId,
+        req.file.originalname,
+        req.file.filename,
+        req.file.mimetype,
+        req.file.size,
+        req.session.user.username,
+        nowIso()
+      ]
     );
 
     req.flash('success', `Document "${req.file.originalname}" uploaded.`);
@@ -91,11 +89,11 @@ router.post('/documents/upload', requireAuth, (req, res, next) => {
   });
 });
 
-router.get('/documents/:id/download', requireAuth, (req, res, next) => {
-  const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(req.params.id);
+router.get('/documents/:id/download', requireAuth, async (req, res, next) => {
+  const doc = await await getQ('SELECT * FROM documents WHERE id = ?', [req.params.id]);
   if (!doc) return next();
 
-  const filePath = path.join(UPLOAD_DIR, doc.stored_name);
+  const filePath = path.join(__dirname, '..', 'uploads', doc.stored_name);
   if (!fs.existsSync(filePath)) {
     req.flash('error', 'The stored file could not be found on disk.');
     return res.redirect('/documents');
@@ -103,17 +101,15 @@ router.get('/documents/:id/download', requireAuth, (req, res, next) => {
   res.download(filePath, doc.original_name);
 });
 
-router.post('/documents/:id/delete', requireAuth, (req, res) => {
-  const doc = db.prepare('SELECT * FROM documents WHERE id = ?').get(req.params.id);
+router.post('/documents/:id/delete', requireAuth, async (req, res) => {
+  const doc = await await getQ('SELECT * FROM documents WHERE id = ?', [req.params.id]);
   if (!doc) {
     req.flash('error', 'Document not found.');
     return res.redirect('/documents');
   }
-  const filePath = path.join(UPLOAD_DIR, doc.stored_name);
+  const filePath = path.join(__dirname, '..', 'uploads', doc.stored_name);
   fs.unlink(filePath, () => {});
-  db.prepare('DELETE FROM documents WHERE id = ?').run(doc.id);
+  await executeQ('DELETE FROM documents WHERE id = ?', [doc.id]);
   req.flash('success', `Document "${doc.original_name}" deleted.`);
   res.redirect('/documents');
 });
-
-module.exports = router;

@@ -3,7 +3,7 @@
 const express = require('express');
 const session = require('express-session');
 const path = require('path');
-
+const { initDB, setupSchema } = require('./db');
 const { flash, viewLocals } = require('./middleware');
 
 const authRoutes = require('./routes/auth');
@@ -24,6 +24,27 @@ app.disable('x-powered-by');
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Initialize database and schema
+initDB().then(async () => {
+  if (process.env.NODE_ENV !== 'test') {
+    await setupSchema();
+  }
+});
+
+// Session store - use Redis (Vercel KV) if available, otherwise memory store
+let sessionStore;
+try {
+  const RedisStore = require('connect-redis')(session);
+  const redisUrl = process.env.REDIS_URL;
+  if (redisUrl) {
+    sessionStore = new RedisStore({ host: redisUrl });
+    console.log('Using Redis session store');
+  }
+} catch (e) {
+  console.warn('Redis not available, using memory store for sessions');
+  sessionStore = null;
+}
+
 app.use(
   session({
     name: 'lexdesk.sid',
@@ -33,7 +54,9 @@ app.use(
     cookie: {
       httpOnly: true,
       sameSite: 'lax',
-      maxAge: 8 * 60 * 60 * 1000
+      maxAge: 8 * 60 * 60 * 1000,
+      // Use store if available
+      ...(sessionStore ? { store: sessionStore } : {})
     }
   })
 );
@@ -75,7 +98,14 @@ app.use((err, req, res, next) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`LexDesk Legal Case Management running at http://localhost:${PORT}`);
-  console.log('Demo accounts: admin/admin123, advocate/advocate123, staff/staff123');
-});
+// Export app for Vercel serverless functions
+// Keep app.listen() for local npm start compatibility
+if (require.main === module) {
+  app.listen(PORT, () => {
+    console.log(`LexDesk Legal Case Management running at http://localhost:${PORT}`);
+    console.log('Demo accounts: admin/admin123, advocate/advocate123, staff/staff123');
+  });
+} else {
+  // Vercel serverless function export
+  module.exports = app;
+}

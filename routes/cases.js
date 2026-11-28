@@ -1,16 +1,13 @@
 'use strict';
 
-const express = require('express');
-const { db, nextCaseNumber, nowIso } = require('../db');
+const { all: allQ, getQ, execute: executeQ } = require('../db');
 const { requireAuth, requireRole } = require('../middleware');
-
-const router = express.Router();
 
 const CASE_TYPES = ['Civil', 'Criminal', 'Family', 'Corporate', 'Property', 'Labor', 'Other'];
 const CASE_STATUSES = ['PENDING', 'ACTIVE', 'HEARING', 'CLOSED', 'DISMISSED'];
 
 function clients() {
-  return db.prepare('SELECT id, full_name FROM clients ORDER BY full_name').all();
+  return allQ('SELECT id, full_name FROM clients ORDER BY full_name').all;
 }
 
 function readForm(body) {
@@ -40,7 +37,7 @@ function validate(form) {
   return errors;
 }
 
-router.get('/cases', requireAuth, (req, res) => {
+router.get('/cases', requireAuth, async (req, res) => {
   const search = String(req.query.search || '').trim();
   const status = String(req.query.status || '').trim();
 
@@ -60,7 +57,7 @@ router.get('/cases', requireAuth, (req, res) => {
   }
   sql += ' ORDER BY c.id DESC';
 
-  const rows = db.prepare(sql).all(...params);
+  const rows = await allQ(sql, ...params);
   res.render('cases', {
     title: 'Cases',
     cases: rows,
@@ -68,17 +65,18 @@ router.get('/cases', requireAuth, (req, res) => {
     status,
     statuses: CASE_STATUSES,
     counts: {
-      total: db.prepare('SELECT COUNT(*) AS c FROM cases').get().c
+      total: (await allQ('SELECT COUNT(*) AS c FROM cases')).c
     }
   });
 });
 
-router.get('/cases/new', requireAuth, (req, res) => {
+router.get('/cases/new', requireAuth, async (req, res) => {
+  const clientsList = await clients();
   res.render('case-form', {
     title: 'New Case',
     mode: 'create',
     caseRow: {
-      case_number: nextCaseNumber(),
+      case_number: null,
       case_title: '',
       case_type: 'Civil',
       client_id: null,
@@ -91,84 +89,87 @@ router.get('/cases/new', requireAuth, (req, res) => {
       case_status: 'PENDING',
       description: ''
     },
-    clients: clients(),
+    clients: clientsList,
     types: CASE_TYPES,
     statuses: CASE_STATUSES,
     errors: []
   });
 });
 
-router.post('/cases', requireAuth, (req, res) => {
+router.post('/cases', requireAuth, async (req, res) => {
   const form = readForm(req.body);
   const errors = validate(form);
 
-  if (!form.case_number) form.case_number = nextCaseNumber();
+  if (!form.case_number) {
+    // Generate case number: CASE-YEAR-XXXX
+    const year = new Date().getFullYear();
+    const prefix = `CASE-${year}-`;
+    const last = await allQ(`SELECT MAX(CAST(SUBSTR(case_number, ?) AS INTEGER)) AS maxSeq FROM cases WHERE case_number LIKE ?`, [prefix.length + 1, `${prefix}%`]);
+    const next = (last && last.maxSeq ? Number(last.maxSeq) : 0) + 1;
+    form.case_number = prefix + String(next).padStart(4, '0');
+  }
 
-  const exists = db.prepare('SELECT id FROM cases WHERE case_number = ?').get(form.case_number);
-  if (exists) errors.push(`Case number ${form.case_number} is already in use.`);
+  const exists = await allQ('SELECT id FROM cases WHERE case_number = ?', [form.case_number]);
+  if (exists.length) errors.push(`Case number ${form.case_number} is already in use.`);
 
   if (errors.length) {
+    const clientsList = await clients();
     return res.status(422).render('case-form', {
       title: 'New Case',
       mode: 'create',
       caseRow: form,
-      clients: clients(),
+      clients: clientsList,
       types: CASE_TYPES,
       statuses: CASE_STATUSES,
       errors
     });
   }
 
-  const info = db.prepare(
-    `INSERT INTO cases (case_number, case_title, case_type, client_id, opponent_name, court_name,
+  await executeQ(`
+    INSERT INTO cases (case_number, case_title, case_type, client_id, opponent_name, court_name,
                         judge_name, assigned_advocate, filing_date, next_hearing_date, case_status,
                         description, created_at, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `, [
     form.case_number, form.case_title, form.case_type, form.client_id, form.opponent_name,
     form.court_name, form.judge_name, form.assigned_advocate, form.filing_date,
     form.next_hearing_date, form.case_status, form.description, nowIso(), nowIso()
-  );
+  ]);
 
   req.flash('success', `Case ${form.case_number} created successfully.`);
-  res.redirect(`/cases/${Number(info.lastInsertRowid)}`);
+  res.redirect('/cases');
 });
 
-router.get('/cases/:id', requireAuth, (req, res, next) => {
-  const caseRow = db.prepare(
-    `SELECT c.*, cl.full_name AS client_name, cl.email AS client_email,
+router.get('/cases/:id', requireAuth, async (req, res, next) => {
+  const caseRow = await await getQ(`SELECT c.*, cl.full_name AS client_name, cl.email AS client_email,
             cl.phone AS client_phone, cl.address AS client_address
        FROM cases c JOIN clients cl ON cl.id = c.client_id
-      WHERE c.id = ?`
-  ).get(req.params.id);
+      WHERE c.id = ?`, [req.params.id]);
   if (!caseRow) return next();
 
-  const hearings = db.prepare(
-    'SELECT * FROM hearings WHERE case_id = ? ORDER BY hearing_date DESC, hearing_time DESC'
-  ).all(req.params.id);
-  const documents = db.prepare(
-    'SELECT * FROM documents WHERE case_id = ? ORDER BY id DESC'
-  ).all(req.params.id);
+  const hearings = await allQ('SELECT * FROM hearings WHERE case_id = ? ORDER BY hearing_date DESC, hearing_time DESC', [req.params.id]);
+  const documents = await allQ('SELECT * FROM documents WHERE case_id = ? ORDER BY id DESC', [req.params.id]);
 
   res.render('case-detail', { title: caseRow.case_number, caseRow, hearings, documents });
 });
 
-router.get('/cases/:id/edit', requireAuth, (req, res, next) => {
-  const caseRow = db.prepare('SELECT * FROM cases WHERE id = ?').get(req.params.id);
+router.get('/cases/:id/edit', requireAuth, async (req, res, next) => {
+  const caseRow = await await getQ('SELECT * FROM cases WHERE id = ?', [req.params.id]);
   if (!caseRow) return next();
+  const clientsList = await clients();
   res.render('case-form', {
     title: `Edit ${caseRow.case_number}`,
     mode: 'edit',
     caseRow,
-    clients: clients(),
+    clients: clientsList,
     types: CASE_TYPES,
     statuses: CASE_STATUSES,
     errors: []
   });
 });
 
-router.post('/cases/:id', requireAuth, (req, res, next) => {
-  const existing = db.prepare('SELECT * FROM cases WHERE id = ?').get(req.params.id);
+router.post('/cases/:id', requireAuth, async (req, res, next) => {
+  const existing = await await getQ('SELECT * FROM cases WHERE id = ?', [req.params.id]);
   if (!existing) return next();
 
   const form = readForm(req.body);
@@ -176,41 +177,40 @@ router.post('/cases/:id', requireAuth, (req, res, next) => {
   const errors = validate(form);
 
   if (errors.length) {
+    const clientsList = await clients();
     return res.status(422).render('case-form', {
       title: `Edit ${existing.case_number}`,
       mode: 'edit',
       caseRow: { ...form, id: existing.id },
-      clients: clients(),
+      clients: clientsList,
       types: CASE_TYPES,
       statuses: CASE_STATUSES,
       errors
     });
   }
 
-  db.prepare(
-    `UPDATE cases SET case_title = ?, case_type = ?, client_id = ?, opponent_name = ?,
+  await executeQ(`
+    UPDATE cases SET case_title = ?, case_type = ?, client_id = ?, opponent_name = ?,
             court_name = ?, judge_name = ?, assigned_advocate = ?, filing_date = ?,
             next_hearing_date = ?, case_status = ?, description = ?, updated_at = ?
-      WHERE id = ?`
-  ).run(
+      WHERE id = ?
+  `, [
     form.case_title, form.case_type, form.client_id, form.opponent_name, form.court_name,
     form.judge_name, form.assigned_advocate, form.filing_date, form.next_hearing_date,
-    form.case_status, form.description, nowIso(), existing.id
-  );
+    form.case_status, form.description, existing.id
+  ]);
 
   req.flash('success', `Case ${existing.case_number} updated.`);
   res.redirect(`/cases/${existing.id}`);
 });
 
-router.post('/cases/:id/delete', requireRole('ADMIN'), (req, res) => {
-  const existing = db.prepare('SELECT * FROM cases WHERE id = ?').get(req.params.id);
+router.post('/cases/:id/delete', requireRole('ADMIN'), async (req, res) => {
+  const existing = await await getQ('SELECT * FROM cases WHERE id = ?', [req.params.id]);
   if (!existing) {
     req.flash('error', 'Case not found.');
     return res.redirect('/cases');
   }
-  db.prepare('DELETE FROM cases WHERE id = ?').run(existing.id);
+  await executeQ('DELETE FROM cases WHERE id = ?', [existing.id]);
   req.flash('success', `Case ${existing.case_number} deleted.`);
   res.redirect('/cases');
 });
-
-module.exports = router;

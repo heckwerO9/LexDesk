@@ -1,0 +1,22 @@
+{
+  "version": 2,
+  "builds": [
+    {
+      "src": "server.js",
+      "use": "@vercel/node"
+    }
+  ],
+  "routes": [
+    {
+      "source": "/(.*)",
+      "methods": ["GET", "POST"],
+      "destination": "server.js"
+    }
+  ],
+  "env": {
+    "DATABASE_URL": "",
+    "AUTH_TOKEN": "",
+    "SESSION_SECRET": "",
+    "REDIS_URL": ""
+  }
+}

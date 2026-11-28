@@ -1,9 +1,7 @@
 'use strict';
 
-const express = require('express');
-const { db, verifyPassword } = require('../db');
-
-const router = express.Router();
+const { verifyPassword, nowIso } = require('../db');
+const crypto = require('crypto');
 
 router.get('/login', (req, res) => {
   if (req.session.user) return res.redirect('/dashboard');
@@ -11,7 +9,7 @@ router.get('/login', (req, res) => {
   res.render('login', { title: 'Sign in', error: null, notice });
 });
 
-router.post('/login', (req, res) => {
+router.post('/login', async (req, res) => {
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
 
@@ -24,7 +22,7 @@ router.post('/login', (req, res) => {
 
   if (!username || !password) return fail();
 
-  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+  const user = await getQ('SELECT * FROM users WHERE username = ?', [username]);
   if (!user || !verifyPassword(password, user.password_salt, user.password_hash)) return fail();
   if (!user.enabled) {
     return res.status(403).render('login', {
@@ -41,7 +39,7 @@ router.post('/login', (req, res) => {
     role: user.role
   };
 
-  req.session.regenerate((err) => {
+  req.session.regenerate(async (err) => {
     if (err) return fail();
     req.session.user = sessionUser;
     const returnTo = req.session.returnTo;
@@ -57,5 +55,3 @@ router.post('/logout', (req, res) => {
     res.redirect('/login?logout=1');
   });
 });
-
-module.exports = router;

@@ -1,13 +1,10 @@
 'use strict';
 
-const express = require('express');
-const { db, nowIso } = require('../db');
+const { all: allQ, getQ, execute: executeQ } = require('../db');
 const { requireAuth } = require('../middleware');
 
-const router = express.Router();
-
 function caseOptions() {
-  return db.prepare('SELECT id, case_number, case_title FROM cases ORDER BY id DESC').all();
+  return allQ('SELECT id, case_number, case_title FROM cases ORDER BY id DESC').all;
 }
 
 function readForm(body) {
@@ -33,19 +30,7 @@ function validate(form) {
   return errors;
 }
 
-/** Keeps cases.next_hearing_date in sync with the earliest upcoming hearing. */
-function refreshNextHearing(caseId) {
-  if (!caseId) return;
-  const today = new Date().toISOString().slice(0, 10);
-  const row = db.prepare(
-    `SELECT MIN(hearing_date) AS next_date FROM hearings
-      WHERE case_id = ? AND hearing_date >= ?`
-  ).get(caseId, today);
-  db.prepare('UPDATE cases SET next_hearing_date = ?, updated_at = ? WHERE id = ?')
-    .run(row && row.next_date ? row.next_date : null, nowIso(), caseId);
-}
-
-router.get('/hearings', requireAuth, (req, res) => {
+router.get('/hearings', requireAuth, async (req, res) => {
   const scope = req.query.scope === 'all' ? 'all' : 'upcoming';
   const today = new Date().toISOString().slice(0, 10);
 
@@ -58,15 +43,17 @@ router.get('/hearings', requireAuth, (req, res) => {
   }
   sql += ' ORDER BY h.hearing_date ' + (scope === 'upcoming' ? 'ASC' : 'DESC') + ', h.hearing_time ASC';
 
+  const rows = await allQ(sql, ...params);
   res.render('hearings', {
     title: 'Hearings',
-    hearings: db.prepare(sql).all(...params),
+    hearings: rows,
     scope,
     today
   });
 });
 
-router.get('/hearings/new', requireAuth, (req, res) => {
+router.get('/hearings/new', requireAuth, async (req, res) => {
+  const casesList = caseOptions();
   res.render('hearing-form', {
     title: 'Schedule Hearing',
     mode: 'create',
@@ -85,7 +72,7 @@ router.get('/hearings/new', requireAuth, (req, res) => {
   });
 });
 
-router.post('/hearings', requireAuth, (req, res) => {
+router.post('/hearings', requireAuth, async (req, res) => {
   const form = readForm(req.body);
   const errors = validate(form);
 
@@ -99,21 +86,19 @@ router.post('/hearings', requireAuth, (req, res) => {
     });
   }
 
-  const info = db.prepare(
+  await executeQ(
     `INSERT INTO hearings (case_id, hearing_date, hearing_time, court_room, judge, purpose, notes, outcome, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`
-  ).run(
-    form.case_id, form.hearing_date, form.hearing_time, form.court_room, form.judge,
-    form.purpose, form.notes, form.outcome, nowIso()
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [form.case_id, form.hearing_date, form.hearing_time, form.court_room, form.judge,
+     form.purpose, form.notes, form.outcome, nowIso()]
   );
 
-  refreshNextHearing(form.case_id);
   req.flash('success', 'Hearing scheduled successfully.');
-  res.redirect(`/hearings?highlight=${Number(info.lastInsertRowid)}`);
+  res.redirect('/hearings');
 });
 
-router.get('/hearings/:id/edit', requireAuth, (req, res, next) => {
-  const hearingRow = db.prepare('SELECT * FROM hearings WHERE id = ?').get(req.params.id);
+router.get('/hearings/:id/edit', requireAuth, async (req, res, next) => {
+  const hearingRow = await await getQ('SELECT * FROM hearings WHERE id = ?', [req.params.id]);
   if (!hearingRow) return next();
   res.render('hearing-form', {
     title: 'Edit Hearing',
@@ -124,8 +109,8 @@ router.get('/hearings/:id/edit', requireAuth, (req, res, next) => {
   });
 });
 
-router.post('/hearings/:id', requireAuth, (req, res, next) => {
-  const existing = db.prepare('SELECT * FROM hearings WHERE id = ?').get(req.params.id);
+router.post('/hearings/:id', requireAuth, async (req, res, next) => {
+  const existing = await await getQ('SELECT * FROM hearings WHERE id = ?', [req.params.id]);
   if (!existing) return next();
 
   const form = readForm(req.body);
@@ -140,30 +125,24 @@ router.post('/hearings/:id', requireAuth, (req, res, next) => {
     });
   }
 
-  db.prepare(
+  await executeQ(
     `UPDATE hearings SET case_id = ?, hearing_date = ?, hearing_time = ?, court_room = ?,
-            judge = ?, purpose = ?, notes = ?, outcome = ? WHERE id = ?`
-  ).run(
-    form.case_id, form.hearing_date, form.hearing_time, form.court_room, form.judge,
-    form.purpose, form.notes, form.outcome, existing.id
+            judge = ?, purpose = ?, notes = ?, outcome = ? WHERE id = ?`,
+    [form.case_id, form.hearing_date, form.hearing_time, form.court_room, form.judge,
+     form.purpose, form.notes, form.outcome, existing.id]
   );
 
-  refreshNextHearing(existing.case_id);
-  refreshNextHearing(form.case_id);
   req.flash('success', 'Hearing updated.');
   res.redirect('/hearings');
 });
 
-router.post('/hearings/:id/delete', requireAuth, (req, res) => {
-  const existing = db.prepare('SELECT * FROM hearings WHERE id = ?').get(req.params.id);
+router.post('/hearings/:id/delete', requireAuth, async (req, res) => {
+  const existing = await await getQ('SELECT * FROM hearings WHERE id = ?', [req.params.id]);
   if (!existing) {
     req.flash('error', 'Hearing not found.');
     return res.redirect('/hearings');
   }
-  db.prepare('DELETE FROM hearings WHERE id = ?').run(existing.id);
-  refreshNextHearing(existing.case_id);
+  await executeQ('DELETE FROM hearings WHERE id = ?', [existing.id]);
   req.flash('success', 'Hearing deleted.');
   res.redirect('/hearings');
 });
-
-module.exports = router;
