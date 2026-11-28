@@ -1,79 +1,61 @@
 <%- include('partials/shell-start') %>
-<% const v = (x) => (x === null || x === undefined ? '' : x); %>
 
 <div class="page-actions">
   <div>
-    <h2><%= mode === 'create' ? 'Schedule Hearing' : 'Edit Hearing' %></h2>
-    <div class="sub"><%= mode === 'create' ? 'Add a court appearance to the calendar.' : 'Update the details for this hearing.' %></div>
+    <h2><%= mode === 'edit' ? 'Edit Hearing' : 'Schedule Hearing' %></h2>
+    <div class="sub"><%= mode === 'edit' ? 'Update this court appearance.' : 'Add a court appearance to the calendar.' %></div>
   </div>
-  <div class="action-group">
-    <a class="btn btn-secondary" href="/hearings">Back to hearings</a>
-  </div>
+  <div class="action-group"><a class="btn btn-secondary" href="/hearings">Back to hearings</a></div>
 </div>
 
-<% if (errors && errors.length) { %>
-  <div class="form-errors">
-    <strong>Please correct the following:</strong>
-    <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }); %></ul>
-  </div>
-<% } %>
-
 <div class="card form-card">
-  <form method="post" action="<%= mode === 'create' ? '/hearings' : '/hearings/' + hearingRow.id %>">
+  <form id="hearingForm">
     <div class="card-body">
       <div class="form-grid">
         <div class="field span-2">
-          <label for="case_id">Case <span class="req">*</span></label>
-          <select id="case_id" name="case_id" required>
-            <option value="">Select a case…</option>
-            <% cases.forEach(function (c) { %>
-              <option value="<%= c.id %>" <%= Number(hearingRow.case_id) === c.id ? 'selected' : '' %>><%= c.case_number %> — <%= c.case_title %></option>
-            <% }); %>
+          <label for="hearing-case_id">Case <span class="req">*</span></label>
+          <select id="hearing-case_id" name="case_id" required><option value="">Select a case…</option></select>
+        </div>
+        <div class="field">
+          <label for="hearing-hearing_date">Hearing Date <span class="req">*</span></label>
+          <input id="hearing-hearing_date" type="date" name="hearing_date" required>
+        </div>
+        <div class="field">
+          <label for="hearing-hearing_time">Hearing Time</label>
+          <input id="hearing-hearing_time" type="time" name="hearing_time">
+        </div>
+        <div class="field">
+          <label for="hearing-court_room">Court / Room</label>
+          <input id="hearing-court_room" type="text" name="court_room" placeholder="e.g. Courtroom A">
+        </div>
+        <div class="field">
+          <label for="hearing-judge">Judge</label>
+          <input id="hearing-judge" type="text" name="judge" placeholder="Presiding judge">
+        </div>
+        <div class="field">
+          <label for="hearing-status">Status</label>
+          <select id="hearing-status" name="status">
+            <option value="Upcoming">Upcoming</option>
+            <option value="Completed">Completed</option>
           </select>
         </div>
-
-        <div class="field">
-          <label for="hearing_date">Hearing Date <span class="req">*</span></label>
-          <input id="hearing_date" type="date" name="hearing_date" value="<%= v(hearingRow.hearing_date) %>" required>
-        </div>
-
-        <div class="field">
-          <label for="hearing_time">Hearing Time</label>
-          <input id="hearing_time" type="time" name="hearing_time" value="<%= v(hearingRow.hearing_time) %>">
-        </div>
-
-        <div class="field">
-          <label for="court_room">Court / Room</label>
-          <input id="court_room" type="text" name="court_room" value="<%= v(hearingRow.court_room) %>" placeholder="e.g. Courtroom 3">
-        </div>
-
-        <div class="field">
-          <label for="judge">Judge</label>
-          <input id="judge" type="text" name="judge" value="<%= v(hearingRow.judge) %>" placeholder="Presiding judge">
-        </div>
-
         <div class="field span-2">
-          <label for="purpose">Purpose</label>
-          <input id="purpose" type="text" name="purpose" value="<%= v(hearingRow.purpose) %>" placeholder="e.g. Pre-trial conference">
+          <label for="hearing-purpose">Purpose</label>
+          <input id="hearing-purpose" type="text" name="purpose" placeholder="e.g. Pre-trial conference">
         </div>
-
         <div class="field span-2">
-          <label for="notes">Notes</label>
-          <textarea id="notes" name="notes" placeholder="Preparation notes, witnesses, documents to file…"><%= v(hearingRow.notes) %></textarea>
+          <label for="hearing-notes">Notes</label>
+          <textarea id="hearing-notes" name="notes" placeholder="Preparation notes, witnesses, documents to file…"></textarea>
         </div>
-
-        <% if (mode === 'edit') { %>
-          <div class="field span-2">
-            <label for="outcome">Outcome</label>
-            <textarea id="outcome" name="outcome" placeholder="Record the result of the hearing…"><%= v(hearingRow.outcome) %></textarea>
-          </div>
-        <% } %>
+        <div class="field span-2">
+          <label for="hearing-outcome">Outcome</label>
+          <textarea id="hearing-outcome" name="outcome" placeholder="Record the result of the hearing…"></textarea>
+        </div>
       </div>
     </div>
-
-    <div class="card-body" style="padding-top: 0;">
+    <div class="card-body" style="padding-top:0;">
       <div class="form-actions">
-        <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Schedule Hearing' : 'Save Changes' %></button>
+        <button class="btn btn-primary" type="submit"><%= mode === 'edit' ? 'Save Changes' : 'Schedule Hearing' %></button>
         <a class="btn btn-secondary" href="/hearings">Cancel</a>
       </div>
     </div>

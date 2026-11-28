@@ -1,27 +1,33 @@
+<%
+  const currentUser = typeof user !== 'undefined' && user ? user : null;
+  const currentUserInitials = currentUser && currentUser.fullName
+    ? String(currentUser.fullName).trim().split(/\s+/).slice(0, 2).map(function (part) { return part.charAt(0).toUpperCase(); }).join('')
+    : '?';
+  const topbarQuery = typeof q !== 'undefined' && q ? q : '';
+%>
 <header class="topbar">
   <button class="menu-btn" id="menuBtn" type="button" aria-label="Toggle navigation">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
   </button>
 
   <div class="page-heading">
-    <h1><%= title || 'Dashboard' %></h1>
+    <h1><%= typeof title !== 'undefined' && title ? title : 'Dashboard' %></h1>
     <p>LexDesk · Legal Practice Suite</p>
   </div>
 
   <div class="topbar-spacer"></div>
 
-  <% const user = {}; %>
   <form class="topbar-search" method="get" action="/search" role="search">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20.5 20.5l-4.2-4.2"/></svg>
-    <input type="text" name="q" placeholder="Search cases, clients…" value="<%= typeof q !== 'undefined' && q ? q : '' %>" aria-label="Search">
+    <input type="text" name="q" placeholder="Search cases, clients…" value="<%= topbarQuery %>" aria-label="Search">
   </form>
 
-  <% if (user.fullName) { %>
+  <% if (currentUser) { %>
     <div class="user-chip">
-      <span class="avatar"><%= user.fullName || "Admin" %>(/\s+/).slice(0, 2).map(function (p) { return p[0].toUpperCase(); }).join('') %></span>
+      <span class="avatar"><%= currentUserInitials %></span>
       <span>
-        <span class="user-chip-name"><%= user.fullName %></span><br>
-        <span class="user-chip-role"><%= user.role || "ADMIN" %></span>
+        <span class="user-chip-name"><%= currentUser.fullName %></span><br>
+        <span class="user-chip-role"><%= currentUser.role %></span>
       </span>
     </div>
   <% } %>

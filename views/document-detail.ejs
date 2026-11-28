@@ -1,0 +1,45 @@
+<%- include('partials/shell-start') %>
+
+<div class="page-actions">
+  <div>
+    <h2 data-detail="original_name">Document details</h2>
+    <div class="sub"><span id="documentStatusBadge" class="badge">—</span></div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-secondary" href="/documents">Back to documents</a>
+    <a id="documentPreviewLink" class="btn btn-secondary" href="#" target="_blank" rel="noopener" hidden>Preview</a>
+    <a id="documentDownloadLink" class="btn btn-primary" href="#" download hidden>Download</a>
+    <% if (canDelete) { %>
+      <button type="button" class="btn btn-danger" data-action="delete-document" data-id="<%= id %>">Delete Document</button>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid-2-even">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Document Information</div></div>
+    <div class="card-body">
+      <div class="detail-grid" style="grid-template-columns:1fr;">
+        <div class="detail-item"><div class="k">File Name</div><div class="v" data-detail="original_name">—</div></div>
+        <div class="detail-item"><div class="k">Case</div><div class="v" data-detail="case_number">—</div></div>
+        <div class="detail-item"><div class="k">Case Title</div><div class="v" data-detail="case_title">—</div></div>
+        <div class="detail-item"><div class="k">Client</div><div class="v" data-detail="client_name">—</div></div>
+        <div class="detail-item"><div class="k">Type</div><div class="v" data-detail="mime_type">—</div></div>
+        <div class="detail-item"><div class="k">Size</div><div class="v" id="documentDetailSize">—</div></div>
+        <div class="detail-item"><div class="k">Uploaded By</div><div class="v" data-detail="uploaded_by">—</div></div>
+        <div class="detail-item"><div class="k">Uploaded</div><div class="v" id="documentDetailUploaded">—</div></div>
+        <div class="detail-item"><div class="k">Description</div><div class="v" data-detail="description">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header"><div class="card-title">Preview</div><div class="card-sub">Sample PDFs are fictional LexDesk records</div></div>
+    <div class="card-body">
+      <iframe id="documentPreview" title="Document preview" style="width:100%;height:520px;border:1px solid #d9dee7;border-radius:8px;" hidden></iframe>
+      <div id="documentPreviewEmpty" class="empty-state">No preview available for this record.</div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

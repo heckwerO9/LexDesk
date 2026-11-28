@@ -1,118 +1,67 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Case Register · LexDesk</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <div class="layout">
-    <%- include('partials/sidebar') %>
-    <div class="main">
-      <%- include('partials/topbar') %>
-      <main class="content">
+<%- include('partials/shell-start') %>
 
-        <div class="page-actions">
-          <div>
-            <h2>Case Register</h2>
-            <div class="sub"><%= 0 %> case<%= 0 === 1 ? '' : 's' %> on record</div>
-          </div>
-          <div class="action-group">
-            <a class="btn btn-primary" href="/cases/new">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              New Case
-            </a>
-          </div>
-        </div>
-
-        <div class="card">
-          <form class="filter-bar" method="get" action="/cases">
-            <div class="filter-field">
-              <label for="search">Search</label>
-              <input id="search" type="text" name="search" value="<%= typeof search !== 'undefined' && search ? search : '' %>" placeholder="Case number, title, client, court…">
-            </div>
-            <div class="filter-field">
-              <label for="status">Status</label>
-              <select id="status" name="status">
-                <option value="">All statuses</option>
-                <% ['ACTIVE', 'PENDING', 'HEARING', 'CLOSED', 'DISMISSED'].forEach(function (s) { %>
-                  <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
-                <% }); %>
-              </select>
-            </div>
-            <div class="action-group">
-              <button class="btn btn-primary" type="submit">Apply filters</button>
-              <a class="btn btn-secondary" href="/cases">Reset</a>
-            </div>
-          </form>
-        </div>
-
-        <div class="card">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Case</th>
-                <th>Client</th>
-                <th>Type</th>
-                <th>Court</th>
-                <th>Advocate</th>
-                <th>Filed</th>
-                <th>Status</th>
-                <th class="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% const cases = []; const filtered = (typeof search !== 'undefined' && search) ? cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) }); %>; %>
-              <% const displayCases = (typeof status !== 'undefined' && status) ? filtered.filter(function(c) { return c.case_status === status; }) : filtered; %>; %>
-              <% if (displayCases.length === 0) { %>
-                <tr>
-                  <td colspan="8">
-                    <div class="empty-state">
-                      No cases match your filters.
-                      <div class="mt-1"><a href="/cases">Clear filters</a> or <a href="/cases/new">create a new case</a>.</div>
-                    </div>
-                  </td>
-                </tr>
-              <% } %>
-              <% displayCases.forEach(function (c) { %>
-                <tr>
-                  <td>
-                    <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
-                    <div class="cell-sub mono"><%= c.case_number %></div>
-                  </td>
-                  <td><%= c.client_name || '—' %></td>
-                  <td><%= c.case_type %></td>
-                  <td><%= c.court_name || '—' %></td>
-                  <td><%= c.assigned_advocate || '—' %></td>
-                  <td class="cell-nowrap"><%= formatDate(c.filing_date) %></td>
-                  <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
-                  <td>
-                    <div class="actions" style="justify-content: flex-end;">
-                      <a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>">View</a>
-                      <a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>/edit">Edit</a>
-                      <% if (canDelete) { %>
-                        <form method="post" action="/cases/<%= c.id %>/delete" data-confirm="Delete case <%= c.case_number %>? This also removes its hearings.">
-                          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                        </form>
-                      <% } %>
-                    </div>
-                  </td>
-                </tr>
-              <% }); %>
-            </tbody>
-          </table>
-        </div>
-
-      </main>
-    </div>
+<div class="page-actions">
+  <div>
+    <h2>Case Register</h2>
+    <div class="sub" data-count="cases">0 cases on record</div>
   </div>
+  <div class="action-group">
+    <a class="btn btn-primary" href="/cases/new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New Case
+    </a>
+  </div>
+</div>
 
-  <script>
-    // User info from server-side rendering
-    // No LexDesk browser references needed
-  </script>
-  <script src="/js/app.js"></script>
+<div class="card mb-2">
+  <form class="filter-bar" method="get" action="/cases">
+    <div class="filter-field">
+      <label for="search">Search</label>
+      <input id="search" type="text" name="search" placeholder="Case number, title, client, court or advocate…">
+    </div>
+    <div class="filter-field">
+      <label for="filterStatus">Status</label>
+      <select id="filterStatus" name="status">
+        <option value="">All statuses</option>
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="PENDING">PENDING</option>
+        <option value="HEARING">HEARING</option>
+        <option value="CLOSED">CLOSED</option>
+        <option value="UNDER REVIEW">UNDER REVIEW</option>
+        <option value="DISMISSED">DISMISSED</option>
+      </select>
+    </div>
+    <div class="filter-field">
+      <label for="filterCategory">Category</label>
+      <select id="filterCategory" name="category">
+        <option value="">All categories</option>
+        <option value="Property">Property</option>
+        <option value="Family Law">Family Law</option>
+        <option value="Contract">Contract</option>
+        <option value="Criminal">Criminal</option>
+        <option value="Civil">Civil</option>
+        <option value="Corporate">Corporate</option>
+        <option value="Personal Injury">Personal Injury</option>
+      </select>
+    </div>
+    <div class="action-group">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn btn-secondary" href="/cases">Reset</a>
+    </div>
+  </form>
+</div>
 
-</body>
-</html>
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr><th>Case</th><th>Client</th><th>Type</th><th>Court</th><th>Advocate</th><th>Filed</th><th>Status</th><th class="text-right">Actions</th></tr>
+      </thead>
+      <tbody id="casesBody">
+        <tr><td colspan="8"><div class="empty-state">Loading cases…</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

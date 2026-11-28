@@ -2,16 +2,14 @@
 
 <div class="page-actions">
   <div>
-    <h2><%= caseRow.case_title %></h2>
-    <div class="sub mono"><%= caseRow.case_number %> · Filed <%= formatDate(caseRow.filing_date) %></div>
+    <h2 data-detail="case_title">Case details</h2>
+    <div class="sub mono"><span data-detail="case_number">—</span> · Filed <span data-detail="filing_date">—</span></div>
   </div>
   <div class="action-group">
     <a class="btn btn-secondary" href="/cases">Back to cases</a>
-    <a class="btn btn-secondary" href="/cases/<%= caseRow.id %>/edit">Edit Case</a>
+    <a class="btn btn-secondary" href="/cases/<%= id %>/edit">Edit Case</a>
     <% if (canDelete) { %>
-      <form method="post" action="/cases/<%= caseRow.id %>/delete" data-confirm="Delete case <%= caseRow.case_number %>? This also removes its hearings.">
-        <button class="btn btn-danger" type="submit">Delete Case</button>
-      </form>
+      <button type="button" class="btn btn-danger" data-action="delete-case" data-id="<%= id %>">Delete Case</button>
     <% } %>
   </div>
 </div>
@@ -21,56 +19,33 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title">Case Information</div>
-        <span class="<%= statusClass(caseRow.case_status) %>"><%= caseRow.case_status %></span>
+        <span id="caseStatusBadge" class="badge">—</span>
       </div>
       <div class="card-body">
         <div class="detail-grid">
-          <div class="detail-item"><div class="k">Case Number</div><div class="v mono"><%= caseRow.case_number %></div></div>
-          <div class="detail-item"><div class="k">Case Type</div><div class="v"><%= caseRow.case_type %></div></div>
-          <div class="detail-item"><div class="k">Court</div><div class="v"><%= caseRow.court_name || '—' %></div></div>
-          <div class="detail-item"><div class="k">Judge</div><div class="v"><%= caseRow.judge_name || '—' %></div></div>
-          <div class="detail-item"><div class="k">Opposing Party</div><div class="v"><%= caseRow.opponent_name || '—' %></div></div>
-          <div class="detail-item"><div class="k">Assigned Advocate</div><div class="v"><%= caseRow.assigned_advocate || '—' %></div></div>
-          <div class="detail-item"><div class="k">Filing Date</div><div class="v"><%= formatDate(caseRow.filing_date) %></div></div>
-          <div class="detail-item"><div class="k">Next Hearing</div><div class="v"><%= formatDate(caseRow.next_hearing_date) %></div></div>
-          <div class="detail-item full"><div class="k">Description</div><div class="v"><%= caseRow.description || 'No description recorded.' %></div></div>
+          <div class="detail-item"><div class="k">Case Number</div><div class="v mono" data-detail="case_number">—</div></div>
+          <div class="detail-item"><div class="k">Case Type</div><div class="v" data-detail="case_type">—</div></div>
+          <div class="detail-item"><div class="k">Court</div><div class="v" data-detail="court_name">—</div></div>
+          <div class="detail-item"><div class="k">Judge</div><div class="v" data-detail="judge_name">—</div></div>
+          <div class="detail-item"><div class="k">Opposing Party</div><div class="v" data-detail="opponent_name">—</div></div>
+          <div class="detail-item"><div class="k">Assigned Advocate</div><div class="v" data-detail="assigned_advocate">—</div></div>
+          <div class="detail-item"><div class="k">Filing Date</div><div class="v" data-detail="filing_date">—</div></div>
+          <div class="detail-item"><div class="k">Next Hearing</div><div class="v" data-detail="next_hearing_date">—</div></div>
+          <div class="detail-item full"><div class="k">Description</div><div class="v" data-detail="description">—</div></div>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div>
-          <div class="card-title">Hearings</div>
-          <div class="card-sub"><%= hearings.length %> hearing<%= hearings.length === 1 ? '' : 's' %> linked to this case</div>
-        </div>
-        <a class="btn btn-secondary btn-sm" href="/hearings/new?case_id=<%= caseRow.id %>">Schedule hearing</a>
+        <div><div class="card-title">Hearings</div><div class="card-sub">Court appearances linked to this case</div></div>
+        <a class="btn btn-secondary btn-sm" href="/hearings/new?case_id=<%= id %>">Schedule hearing</a>
       </div>
       <div class="table-wrap">
         <table class="data">
-          <thead>
-            <tr><th>Date</th><th>Time</th><th>Court</th><th>Purpose</th><th class="text-right">Actions</th></tr>
-          </thead>
-          <tbody>
-            <% if (hearings.length === 0) { %>
-              <tr><td colspan="5"><div class="empty-state">No hearings scheduled for this case.</div></td></tr>
-            <% } %>
-            <% hearings.forEach(function (h) { %>
-              <tr>
-                <td class="cell-nowrap"><%= formatDate(h.hearing_date) %></td>
-                <td><%= h.hearing_time || '—' %></td>
-                <td><%= h.court_room || '—' %></td>
-                <td><%= h.purpose || '—' %></td>
-                <td>
-                  <div class="actions" style="justify-content: flex-end;">
-                    <a class="btn btn-secondary btn-sm" href="/hearings/<%= h.id %>/edit">Edit</a>
-                    <form method="post" action="/hearings/<%= h.id %>/delete" data-confirm="Delete this hearing?">
-                      <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                    </form>
-                  </div>
-                </td>
-              </tr>
-            <% }); %>
+          <thead><tr><th>Date</th><th>Time</th><th>Court</th><th>Purpose</th><th>Status</th><th class="text-right">Actions</th></tr></thead>
+          <tbody id="caseHearingsBody">
+            <tr><td colspan="6"><div class="empty-state">Loading hearings…</div></td></tr>
           </tbody>
         </table>
       </div>
@@ -81,62 +56,36 @@
     <div class="card">
       <div class="card-header">
         <div class="card-title">Client</div>
-        <a class="btn btn-secondary btn-sm" href="/clients/<%= caseRow.client_id %>/edit">Open client</a>
+        <a id="clientEditLink" class="btn btn-secondary btn-sm" href="/clients">Open client</a>
       </div>
       <div class="card-body">
-        <div class="section-title">
-          <span class="avatar" style="width: 34px; height: 34px; font-size: 12px;"><%= caseRow.client_name.split(/\s+/).slice(0, 2).map(function (p) { return p[0].toUpperCase(); }).join('') %></span>
-          <%= caseRow.client_name %>
-        </div>
-        <div class="detail-grid" style="grid-template-columns: 1fr;">
-          <div class="detail-item"><div class="k">Email</div><div class="v"><%= caseRow.client_email || '—' %></div></div>
-          <div class="detail-item"><div class="k">Phone</div><div class="v"><%= caseRow.client_phone || '—' %></div></div>
-          <div class="detail-item"><div class="k">Address</div><div class="v"><%= caseRow.client_address || '—' %></div></div>
+        <div class="section-title"><span class="avatar" id="clientInitials" style="width:34px;height:34px;font-size:12px;">?</span> <span data-detail="client_name">—</span></div>
+        <div class="detail-grid" style="grid-template-columns:1fr;">
+          <div class="detail-item"><div class="k">Email</div><div class="v" data-detail="client_email">—</div></div>
+          <div class="detail-item"><div class="k">Phone</div><div class="v" data-detail="client_phone">—</div></div>
+          <div class="detail-item"><div class="k">Address</div><div class="v" data-detail="client_address">—</div></div>
         </div>
       </div>
     </div>
 
     <div class="card">
       <div class="card-header">
-        <div>
-          <div class="card-title">Documents</div>
-          <div class="card-sub"><%= documents.length %> file<%= documents.length === 1 ? '' : 's' %></div>
-        </div>
+        <div><div class="card-title">Documents</div><div class="card-sub">Files linked to this case</div></div>
       </div>
       <div class="card-body">
-        <form class="upload-form mb-2" method="post" action="/documents/upload" enctype="multipart/form-data">
-          <input type="hidden" name="case_id" value="<%= caseRow.id %>">
-          <div class="filter-field" style="flex: 1;">
-            <label for="file">Upload document</label>
-            <input id="file" type="file" name="file" required>
+        <form id="caseUploadForm" class="upload-form mb-2">
+          <input type="hidden" name="case_id" value="<%= id %>">
+          <div class="filter-field" style="flex:1;">
+            <label for="caseUploadFile">Upload document</label>
+            <input id="caseUploadFile" type="file" required>
           </div>
           <button class="btn btn-primary" type="submit">Upload</button>
         </form>
-
         <div class="table-wrap">
-          <table class="data" style="min-width: 0;">
+          <table class="data" style="min-width:0;">
             <thead><tr><th>Document</th><th>Size</th><th class="text-right">Actions</th></tr></thead>
-            <tbody>
-              <% if (documents.length === 0) { %>
-                <tr><td colspan="3"><div class="empty-state">No documents uploaded.</div></td></tr>
-              <% } %>
-              <% documents.forEach(function (d) { %>
-                <tr>
-                  <td>
-                    <div class="cell-main"><%= d.original_name %></div>
-                    <div class="cell-sub"><%= formatDateTime(d.uploaded_at) %></div>
-                  </td>
-                  <td class="cell-nowrap"><%= formatBytes(d.file_size) %></td>
-                  <td>
-                    <div class="actions" style="justify-content: flex-end;">
-                      <a class="btn btn-secondary btn-sm" href="/documents/<%= d.id %>/download">Download</a>
-                      <form method="post" action="/documents/<%= d.id %>/delete" data-confirm="Delete document <%= d.original_name %>?">
-                        <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                      </form>
-                    </div>
-                  </td>
-                </tr>
-              <% }); %>
+            <tbody id="caseDocumentsBody">
+              <tr><td colspan="3"><div class="empty-state">Loading documents…</div></td></tr>
             </tbody>
           </table>
         </div>

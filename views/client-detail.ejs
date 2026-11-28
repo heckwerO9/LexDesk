@@ -1,0 +1,48 @@
+<%- include('partials/shell-start') %>
+
+<div class="page-actions">
+  <div>
+    <h2 data-detail="full_name">Client details</h2>
+    <div class="sub" data-detail="client_type">—</div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-secondary" href="/clients">Back to clients</a>
+    <a class="btn btn-secondary" href="/clients/<%= id %>/edit">Edit Client</a>
+    <% if (canDelete) { %>
+      <button type="button" class="btn btn-danger" data-action="delete-client" data-id="<%= id %>">Delete Client</button>
+    <% } %>
+  </div>
+</div>
+
+<div class="grid-2-even">
+  <div class="card">
+    <div class="card-header"><div class="card-title">Contact Information</div></div>
+    <div class="card-body">
+      <div class="section-title"><span class="avatar" id="clientDetailInitials">?</span> <span data-detail="full_name">—</span></div>
+      <div class="detail-grid" style="grid-template-columns:1fr;">
+        <div class="detail-item"><div class="k">Email</div><div class="v" data-detail="email">—</div></div>
+        <div class="detail-item"><div class="k">Phone</div><div class="v" data-detail="phone">—</div></div>
+        <div class="detail-item"><div class="k">Address</div><div class="v" data-detail="address">—</div></div>
+        <div class="detail-item"><div class="k">Client Type</div><div class="v" data-detail="client_type">—</div></div>
+        <div class="detail-item"><div class="k">Notes</div><div class="v" data-detail="notes">—</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Associated Cases</div><div class="card-sub">Cases linked to this client</div></div>
+      <a class="btn btn-secondary btn-sm" href="/cases/new">New case</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data" style="min-width:0;">
+        <thead><tr><th>Case</th><th>Status</th><th>Filed</th><th></th></tr></thead>
+        <tbody id="clientCasesBody">
+          <tr><td colspan="4"><div class="empty-state">Loading cases…</div></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

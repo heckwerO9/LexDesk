@@ -1,148 +1,70 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Document Vault · LexDesk</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <div class="layout">
-    <%- include('partials/sidebar') %>
-    <div class="main">
-      <%- include('partials/topbar') %>
-      <main class="content">
+<%- include('partials/shell-start') %>
 
-        <div class="page-actions">
-          <div>
-            <h2>Document Vault</h2>
-            <div class="sub"><%= 0 %> document<%= 0 === 1 ? '' : 's' %> stored locally</div>
+<div class="page-actions">
+  <div>
+    <h2>Document Vault</h2>
+    <div class="sub" data-count="documents">0 documents</div>
+  </div>
+</div>
+
+<div class="grid-2-even mb-2">
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Add Document Record</div><div class="card-sub">PDF, Word, text or image · demo uploads limited to 1 MB</div></div>
+    </div>
+    <div class="card-body">
+      <form id="documentUploadForm">
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="field">
+            <label for="uploadCase">Linked Case</label>
+            <select id="uploadCase" name="case_id" required><option value="">Select a case…</option></select>
+          </div>
+          <div class="field">
+            <label for="uploadFile">Choose File</label>
+            <input id="uploadFile" type="file" name="file" required>
           </div>
         </div>
-
-        <div class="grid-2-even mb-2">
-          <div class="card">
-            <div class="card-header">
-              <div>
-                <div class="card-title">Upload Document</div>
-                <div class="card-sub">PDF, Word, text, image or spreadsheet · max 10 MB</div>
-              </div>
-            </div>
-            <div class="card-body">
-              <form id="uploadForm" method="post" enctype="multipart/form-data">
-                <div class="form-grid" style="grid-template-columns: 1fr;">
-                  <div class="field">
-                    <label for="case_id">Linked Case</label>
-                    <select id="case_id" name="case_id" required>
-                      <% const cases = []; %>
-                      <% cases.forEach(function (c) { %>
-                        <option value="<%= c.id %>" <% if (Number(caseId) === c.id) { %> selected <% } %>><%= c.case_number %> — <%= c.case_title %></option>
-                      <% }); %>
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label for="file">Choose File</label>
-                    <input id="file" type="file" name="file" required>
-                  </div>
-                </div>
-              </form>
-            </div>
-          </div>
-
-          <div class="grid-2-even">
-            <div class="card">
-              <div class="card-header">
-                <div class="card-title">Filter Documents</div>
-                <div class="card-body">
-                  <form method="get" action="/documents">
-                    <div class="field">
-                      <label for="filter_case">Filter by case</label>
-                      <select id="filter_case" name="case_id">
-                        <% cases.forEach(function (c) { %>
-                          <option value="<%= c.id %>" <% if (Number(caseId) === c.id) { %> selected <% } %><%= c.case_number %> — <%= c.case_title %></option>
-                        <% }); %>
-                      </select>
-                    </div>
-                    <div class="field">
-                      <label for="file">Choose File</label>
-                      <input id="file" type="file" name="file" required>
-                    </div>
-                    <div class="form-actions" style="margin-top: 16px; padding-top: 16px;">
-                      <button class="btn btn-primary" type="submit">Apply Filter</button>
-                      <a class="btn btn-secondary" href="/documents">Clear</a>
-                    </div>
-                  </form>
-                </div>
-              </div>
-            </div>
-          </div>
-
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-primary" type="submit">Add Document</button>
         </div>
-
-        <div class="grid-2-even">
-          <div class="card">
-            <div class="card-header">
-              <div class="card-title">All Documents</div>
-            </div>
-            <div class="table-wrap">
-              <table class="data">
-                <thead>
-                  <tr>
-                    <th>Document</th>
-                    <th>Case</th>
-                    <th>Size</th>
-                    <th>Uploaded By</th>
-                    <th>Uploaded</th>
-                    <th class="text-right">Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <% const documents = []; %>
-                  <% if (documents.length === 0) { %>
-                    <tr><td colspan="6"><div class="empty-state">No documents found. Upload one above.</div></td></tr>
-                  <% } %>
-                  <% documents.forEach(function (d) { %>
-                    <tr>
-                      <td>
-                        <div class="cell-main"><%= d.original_name %></div>
-                        <div class="cell-sub"><%= d.mime_type || 'unknown type' %></div>
-                      </td>
-                      <td>
-                        <% if (d.case_id) { %>
-                          <a href="/cases/<%= d.case_id %>"><%= d.case_number %></a>
-                          <div class="cell-sub"><%= d.case_title %></div>
-                        <% } else { %>
-                          <span class="text-muted">Unlinked</span>
-                        <% } %>
-                      </td>
-                      <td class="cell-nowrap"><%= formatBytes(d.file_size) %></td>
-                      <td><%= d.uploaded_by || '—' %></td>
-                      <td class="cell-nowrap"><%= formatDateTime(d.uploaded_at) %></td>
-                      <td>
-                        <div class="actions" style="justify-content: flex-end;">
-                          <a class="btn btn-secondary btn-sm" href="/documents/<%= d.id %>/download">Download</a>
-                          <form method="post" action="/documents/<%= d.id %>/delete" data-confirm="Delete document <%= d.original_name %>?">
-                            <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                          </form>
-                        </div>
-                      </td>
-                    </tr>
-                  <% }); %>
-                </tbody>
-              </table>
-            </div>
-          </div>
-        </div>
-
-      </main>
+      </form>
     </div>
   </div>
 
-  <script>
-    // User info from server-side rendering
-    // No LexDesk browser references needed
-  </script>
-  <script src="/js/app.js"></script>
+  <div class="card">
+    <div class="card-header">
+      <div><div class="card-title">Filter Documents</div><div class="card-sub">Find a record by name or linked case</div></div>
+    </div>
+    <div class="card-body">
+      <form method="get" action="/documents">
+        <div class="form-grid" style="grid-template-columns:1fr 1fr;">
+          <div class="field">
+            <label for="documentSearch">Search name</label>
+            <input id="documentSearch" type="text" name="search" placeholder="Petition, order, notice…">
+          </div>
+          <div class="field">
+            <label for="caseFilter">Case</label>
+            <select id="caseFilter" name="case_id"><option value="">All cases</option></select>
+          </div>
+        </div>
+        <div class="form-actions" style="margin-top:16px;">
+          <button class="btn btn-primary" type="submit">Apply Filter</button>
+          <a class="btn btn-secondary" href="/documents">Clear</a>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
 
-</body>
-</html>
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead><tr><th>Document</th><th>Case / Client</th><th>Size</th><th>Uploaded By</th><th>Uploaded</th><th class="text-right">Actions</th></tr></thead>
+      <tbody id="documentsBody">
+        <tr><td colspan="6"><div class="empty-state">Loading documents…</div></td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

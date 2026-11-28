@@ -1,5 +1,10 @@
 <%- include('head') %>
-<body>
+<body
+  data-page="<%= typeof page !== 'undefined' && page ? page : '' %>"
+  data-mode="<%= typeof mode !== 'undefined' && mode ? mode : '' %>"
+  data-id="<%= typeof id !== 'undefined' && id ? id : '' %>"
+  data-scope="<%= typeof scope !== 'undefined' && scope ? scope : '' %>"
+  data-can-delete="<%= typeof canDelete !== 'undefined' && canDelete ? 'true' : 'false' %>">
 <div class="layout">
   <%- include('sidebar') %>
   <div class="main">

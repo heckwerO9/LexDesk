@@ -1,94 +1,38 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Client Directory · LexDesk</title>
-  <link rel="stylesheet" href="/css/style.css">
-</head>
-<body>
-  <div class="layout">
-    <%- include('partials/sidebar') %>
-    <div class="main">
-      <%- include('partials/topbar') %>
-      <main class="content">
+<%- include('partials/shell-start') %>
 
-        <div class="page-actions">
-          <div>
-            <h2>Client Directory</h2>
-            <div class="sub"><%= 0 %> client<%= 0 === 1 ? '' : 's' %> shown</div>
-          </div>
-          <div class="action-group">
-            <a class="btn btn-primary" href="/clients/new">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
-              New Client
-            </a>
-          </div>
-        </div>
-
-        <div class="card">
-          <form class="filter-bar" method="get" action="/clients">
-            <div class="filter-field">
-              <label for="search">Search clients</label>
-              <input id="search" type="text" name="search" value="<%= typeof search !== 'undefined' && search ? search : '' %>" placeholder="Name, email or phone…">
-            </div>
-            <div class="action-group">
-              <button class="btn btn-primary" type="submit">Search</button>
-              <a class="btn btn-secondary" href="/clients">Reset</a>
-            </div>
-          </form>
-        </div>
-
-        <div class="table-wrap">
-          <table class="data">
-            <thead>
-              <tr>
-                <th>Client</th>
-                <th>Contact</th>
-                <th>Type</th>
-                <th>Cases</th>
-                <th class="text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              <% const clients = []; %>
-              <% if (clients.length === 0) { %>
-                <tr><td colspan="5"><div class="empty-state">No clients found. <a href="/clients/new">Add a client</a>.</div></td></tr>
-              <% } %>
-              <% clients.forEach(function (cl) { %>
-                <tr>
-                  <td>
-                    <div class="cell-main"><%= cl.full_name %></div>
-                    <div class="cell-sub"><%= cl.address || 'No address on file' %></div>
-                  </td>
-                  <td><%= cl.email || '—' %></div>
-                  <td><%= cl.phone || '—' %></td>
-                  <td><%= cl.client_type %></td>
-                  <td>
-                    <div class="actions" style="justify-content: flex-end;">
-                      <a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Edit</a>
-                      <% if (canDelete) { %>
-                        <form method="post" action="/clients/<%= cl.id %>/delete" data-confirm="Delete client <%= cl.full_name %>?">
-                          <button class="btn btn-danger btn-sm" type="submit">Delete</button>
-                        </form>
-                      <% } %>
-                    </div>
-                  </td>
-                </tr>
-              <% }); %>
-            </tbody>
-          </table>
-        </div>
-
-      </main>
-    </div>
+<div class="page-actions">
+  <div>
+    <h2>Client Directory</h2>
+    <div class="sub" data-count="clients">0 clients shown</div>
   </div>
+  <div class="action-group">
+    <a class="btn btn-primary" href="/clients/new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New Client
+    </a>
+  </div>
+</div>
 
-  <script>
-    // User info from server-side rendering
-    // No LexDesk browser references needed
-  </script>
-  <script src="/js/app.js"></script>
+<div class="card mb-2">
+  <form class="filter-bar" method="get" action="/clients">
+    <div class="filter-field">
+      <label for="search">Search clients</label>
+      <input id="search" type="text" name="search" placeholder="Name, email, phone, type or address…">
+    </div>
+    <div class="action-group">
+      <button class="btn btn-primary" type="submit">Search</button>
+      <a class="btn btn-secondary" href="/clients">Reset</a>
+    </div>
+  </form>
+</div>
 
-</body>
-</html>
+<div class="table-wrap">
+  <table class="data">
+    <thead><tr><th>Client</th><th>Contact</th><th>Type</th><th>Cases</th><th class="text-right">Actions</th></tr></thead>
+    <tbody id="clientsBody">
+      <tr><td colspan="5"><div class="empty-state">Loading clients…</div></td></tr>
+    </tbody>
+  </table>
+</div>
+
+<%- include('partials/shell-end') %>
