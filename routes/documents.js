@@ -1,11 +1,13 @@
 'use strict';
 
-const { all: allQ, getQ, execute: executeQ } = require('../db');
+const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const fs = require('fs');
 const crypto = require('crypto');
 const { requireAuth } = require('../middleware');
+
+const router = express.Router();
 
 const ALLOWED_EXTENSIONS = ['.pdf', '.doc', '.docx', '.txt', '.rtf', '.jpg', '.jpeg', '.png', '.xls', '.xlsx'];
 
@@ -113,3 +115,5 @@ router.post('/documents/:id/delete', requireAuth, async (req, res) => {
   req.flash('success', `Document "${doc.original_name}" deleted.`);
   res.redirect('/documents');
 });
+
+module.exports = router;

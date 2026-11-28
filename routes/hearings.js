@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { all: allQ, getQ, execute: executeQ } = require('../db');
 const { requireAuth } = require('../middleware');
+
+const router = express.Router();
 
 function caseOptions() {
   return allQ('SELECT id, case_number, case_title FROM cases ORDER BY id DESC').all;
@@ -146,3 +149,5 @@ router.post('/hearings/:id/delete', requireAuth, async (req, res) => {
   req.flash('success', 'Hearing deleted.');
   res.redirect('/hearings');
 });
+
+module.exports = router;

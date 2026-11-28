@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { all: allQ, getQ } = require('../db');
 const { requireAuth } = require('../middleware');
+
+const router = express.Router();
 
 router.get('/search', requireAuth, async (req, res) => {
   const q = String(req.query.q || '').trim();
@@ -34,3 +37,5 @@ router.get('/search', requireAuth, async (req, res) => {
     totalResults: cases.length + clients.length
   });
 });
+
+module.exports = router;

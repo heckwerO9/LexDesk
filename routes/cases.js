@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { all: allQ, getQ, execute: executeQ } = require('../db');
 const { requireAuth, requireRole } = require('../middleware');
+
+const router = express.Router();
 
 const CASE_TYPES = ['Civil', 'Criminal', 'Family', 'Corporate', 'Property', 'Labor', 'Other'];
 const CASE_STATUSES = ['PENDING', 'ACTIVE', 'HEARING', 'CLOSED', 'DISMISSED'];
@@ -214,3 +217,5 @@ router.post('/cases/:id/delete', requireRole('ADMIN'), async (req, res) => {
   req.flash('success', `Case ${existing.case_number} deleted.`);
   res.redirect('/cases');
 });
+
+module.exports = router;

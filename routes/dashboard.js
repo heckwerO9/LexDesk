@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { all: allQ, getQ } = require('../db');
 const { requireAuth, requireRole } = require('../middleware');
+
+const router = express.Router();
 
 router.get('/dashboard', requireAuth, async (req, res) => {
   const user = req.session.user;
@@ -41,8 +44,9 @@ router.get('/dashboard', requireAuth, async (req, res) => {
       WHERE filing_date IS NOT NULL
      GROUP BY ym
      ORDER BY ym DESC LIMIT 6
-  `).reverse();
-  const maxMonthly = Math.max(1, ...monthly.map((m) => Number(m.count)));
+  `;
+const reversedMonthly = monthly.reverse();
+const maxMonthly = Math.max(1, ...reversedMonthly.map((m) => Number(m.count)));
 
   let myCases = null;
   if (user.role === 'ADVOCATE') {
@@ -69,3 +73,5 @@ router.get('/dashboard', requireAuth, async (req, res) => {
     myCases
   });
 });
+
+module.exports = router;

@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { verifyPassword, nowIso } = require('../db');
 const crypto = require('crypto');
+
+const router = express.Router();
 
 router.get('/login', (req, res) => {
   if (req.session.user) return res.redirect('/dashboard');
@@ -55,3 +58,5 @@ router.post('/logout', (req, res) => {
     res.redirect('/login?logout=1');
   });
 });
+
+module.exports = router;

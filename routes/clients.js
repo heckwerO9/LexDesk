@@ -1,7 +1,10 @@
 'use strict';
 
+const express = require('express');
 const { all: allQ, getQ } = require('../db');
 const { requireAuth, requireRole } = require('../middleware');
+
+const router = express.Router();
 
 const CLIENT_TYPES = ['Individual', 'Corporate', 'Government', 'Non-profit'];
 
@@ -140,3 +143,5 @@ router.post('/clients/:id/delete', requireRole('ADMIN'), async (req, res) => {
   req.flash('success', `Client ${existing.full_name} deleted.`);
   res.redirect('/clients');
 });
+
+module.exports = router;
