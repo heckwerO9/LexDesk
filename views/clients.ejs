@@ -16,7 +16,7 @@
         <div class="page-actions">
           <div>
             <h2>Client Directory</h2>
-            <div class="sub"><%= 0 %> client<%= LexDesk.getClients().length === 1 ? '' : 's' %> shown</div>
+            <div class="sub"><%= 0 %> client<%= 0 === 1 ? '' : 's' %> shown</div>
           </div>
           <div class="action-group">
             <a class="btn btn-primary" href="/clients/new">
@@ -55,18 +55,15 @@
               <% if (clients.length === 0) { %>
                 <tr><td colspan="5"><div class="empty-state">No clients found. <a href="/clients/new">Add a client</a>.</div></td></tr>
               <% } %>
-              <% // clients.forEach(function (cl) { %>
+              <% clients.forEach(function (cl) { %>
                 <tr>
                   <td>
                     <div class="cell-main"><%= cl.full_name %></div>
                     <div class="cell-sub"><%= cl.address || 'No address on file' %></div>
                   </td>
-                  <td>
-                    <div><%= cl.email || '—' %></div>
-                    <div class="cell-sub"><%= cl.phone || '—' %></div>
-                  </td>
+                  <td><%= cl.email || '—' %></div>
+                  <td><%= cl.phone || '—' %></td>
                   <td><%= cl.client_type %></td>
-                  <td><%= cl.case_count || 0 %> case<%= (cl.case_count || 0) === 1 ? '' : 's' %></span></td>
                   <td>
                     <div class="actions" style="justify-content: flex-end;">
                       <a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Edit</a>
@@ -88,17 +85,10 @@
   </div>
 
   <script>
-    LexDesk.initStorage();
-    const currentUser = LexDesk.getCurrentUser();
-    if (!currentUser) {
-      window.location.href = '/';
-    }
-    window.user = {
-      role: currentUser.role,
-      fullName: currentUser.fullName
-    };
-    window.canDelete = currentUser.role === 'ADMIN' || currentUser.role === 'ADVOCATE';
-    window.pathExt = LexDesk.pathExt;
+    // User info from server-side rendering
+    // No LexDesk browser references needed
   </script>
+  <script src="/js/app.js"></script>
+
 </body>
 </html>

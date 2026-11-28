@@ -8,15 +8,15 @@
 </head>
 <body>
   <div class="layout">
-    <%- include('sidebar') %>
+    <%- include('partials/sidebar') %>
     <div class="main">
-      <%- include('topbar') %>
+      <%- include('partials/topbar') %>
       <main class="content">
 
         <div class="page-actions">
           <div>
             <h2>Hearing Calendar</h2>
-            <div class="sub"><%= 0 %> hearing<%= LexDesk.getHearings().length === 1 ? '' : 's' %> <%= scope === 'upcoming' ? 'upcoming' : 'on record' %></div>
+            <div class="sub"><%= 0 %> hearing<%= 0 === 1 ? '' : 's' %> <%= scope === 'upcoming' ? 'upcoming' : 'on record' %></div>
           </div>
           <div class="action-group">
             <a class="btn btn-secondary" href="/hearings?scope=<%= scope === 'upcoming' ? 'all' : 'upcoming' %>">
@@ -44,7 +44,7 @@
                 </tr>
               </thead>
               <tbody>
-                <% const hearings = []; const scope = <%= JSON.stringify(typeof scope !== 'undefined' && scope ? scope : 'upcoming') %>; const filtered = scope === 'all' ? hearings : hearings.filter(function(h) { return new Date(h.hearing_date) >= new Date(); }); %>
+                <% const hearings = []; const scope = <%=> JSON.stringify(typeof scope !== 'undefined' && scope ? scope : 'upcoming') %>; const filtered = scope === 'all' ? hearings : hearings.filter(function(h) { return new Date(h.hearing_date) >= new Date(); }); %>
                 <% if (filtered.length === 0) { %>
                   <tr><td colspan="7"><div class="empty-state">No hearings found. <a href="/hearings/new">Schedule one</a>.</div></td></tr>
                 <% } %>
@@ -79,16 +79,10 @@
   </div>
 
   <script>
-    LexDesk.initStorage();
-    const currentUser = LexDesk.getCurrentUser();
-    if (!currentUser) {
-      window.location.href = '/';
-    }
-    window.user = {
-      role: currentUser.role,
-      fullName: currentUser.fullName
-    };
-    window.pathExt = LexDesk.pathExt;
+    // User info from server-side rendering
+    // No LexDesk browser references needed
   </script>
+  <script src="/js/app.js"></script>
+
 </body>
 </html>

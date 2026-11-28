@@ -16,7 +16,7 @@
         <div class="page-actions">
           <div>
             <h2>Case Register</h2>
-            <div class="sub"><%= 0 %> case<%= LexDesk.getCases().length === 1 ? '' : 's' %> on record</div>
+            <div class="sub"><%= 0 %> case<%= 0 === 1 ? '' : 's' %> on record</div>
           </div>
           <div class="action-group">
             <a class="btn btn-primary" href="/cases/new">
@@ -63,8 +63,8 @@
               </tr>
             </thead>
             <tbody>
-              <% const cases = []; const filtered = <%= JSON.stringify((typeof search === 'undefined' || !search) ? cases : cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) })); %>; %>
-              <% const displayCases = <%= JSON.stringify((typeof status !== 'undefined' && status ? filtered.filter(function(c) { return c.case_status === status; }) : filtered)); %>; %>
+              <% const cases = []; const filtered = <%=> JSON.stringify((typeof search !== 'undefined' && search) ? cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) })); %>; %>
+              <% const displayCases = <%=> JSON.stringify((typeof status !== 'undefined' && status ? filtered.filter(function(c) { return c.case_status === status; }) : filtered)); %>; %>
               <% if (displayCases.length === 0) { %>
                 <tr>
                   <td colspan="8">
@@ -76,6 +76,7 @@
                 </tr>
               <% } %>
               <% // displayCases.forEach(function (c) { %>
+              <% displayCases.forEach(function (c) { %>
                 <tr>
                   <td>
                     <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
@@ -109,17 +110,10 @@
   </div>
 
   <script>
-    LexDesk.initStorage();
-    const currentUser = LexDesk.getCurrentUser();
-    if (!currentUser) {
-      window.location.href = '/';
-    }
-    window.user = {
-      role: currentUser.role,
-      fullName: currentUser.fullName
-    };
-    window.canDelete = currentUser.role === 'ADMIN' || currentUser.role === 'ADVOCATE';
-    window.pathExt = LexDesk.pathExt;
+    // User info from server-side rendering
+    // No LexDesk browser references needed
   </script>
+  <script src="/js/app.js"></script>
+
 </body>
 </html>
