@@ -164,4 +164,17 @@ app.use((req, res) => {
   });
 });
 
+// General error-handling middleware
+// Must be placed after all other app.use() and routes definitions
+app.use((err, req, res, next) => {
+  console.error('Express error handler caught:', err.message);
+  console.error(err.stack);
+  // Render error page or send JSON error response
+  res.status(err.status || 500).render('error', {
+    title: 'Error',
+    status: err.status || 500,
+    message: err.message || 'Internal Server Error'
+  });
+});
+
 module.exports = app;

@@ -33,9 +33,11 @@ function flash(req, res, next) {
 }
 
 function viewLocals(req, res, next) {
-  res.locals.user = req.session.user || null;
+  // Use cookie-based auth user if session is not available (Vercel serverless)
+  const cookieUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : null;
+  res.locals.user = cookieUser || (req.session ? req.session.user || null : null);
   res.locals.currentPath = req.path;
-  res.locals.canDelete = !!(req.session.user && req.session.user.role === 'ADMIN');
+  res.locals.canDelete = typeof req.session !== 'undefined' && req.session && req.session.user && req.session.user.role === 'ADMIN';
   res.locals.formatDate = (value) => {
     if (!value) return '—';
     const d = new Date(value);
