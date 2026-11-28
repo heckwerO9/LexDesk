@@ -67,7 +67,7 @@
             <div>
               <div class="stat-label">Closed Cases</div>
               <div class="stat-value">
-                <% const cases = LexDesk.getCases(); const closed = cases.filter(c => c.case_status === 'CLOSED').length; %>
+                <% const closed = cases.filter(c => c.case_status === 'CLOSED').length; %>
                 <%= closed %>
               </div>
               <div class="stat-hint">Successfully concluded</div>
@@ -154,7 +154,7 @@
             </div>
             <div class="card-body">
               <div class="chart-bars">
-                <% const cases = LexDesk.getCases(); const statusMeta = ['ACTIVE', 'PENDING', 'HEARING', 'CLOSED', 'DISMISSED']; const statusCounts = {}; statusMeta.forEach(function(s) { statusCounts[s] = 0; }); cases.forEach(function(c) { if (statusCounts[c.case_status] !== undefined) statusCounts[c.case_status]++; }); const maxStatus = Math.max(1, ...Object.values(statusCounts)); %>
+                <% const statusMeta = ['ACTIVE', 'PENDING', 'HEARING', 'CLOSED', 'DISMISSED']; const statusCounts = {}; statusMeta.forEach(function(s) { statusCounts[s] = 0; }); cases.forEach(function(c) { if (statusCounts[c.case_status] !== undefined) statusCounts[c.case_status]++; }); const maxStatus = Math.max(1, ...Object.values(statusCounts)); %>
                 <% statusMeta.forEach(function (s) { const count = statusCounts[s] || 0; const pct = Math.round((count / maxStatus) * 100); %>
                   <div class="chart-row">
                     <div class="chart-label"><%= s %></div>
@@ -177,7 +177,7 @@
               <a class="btn btn-secondary btn-sm" href="/hearings">View all</a>
             </div>
             <div class="hearing-list">
-              <% const hearings = LexDesk.getHearings(); const upcoming = hearings.filter(h => new Date(h.hearing_date) >= new Date()).sort(function(a,b){return new Date(a.hearing_date) - new Date(b.hearing_date);}).slice(0, 6); %>
+              <% const upcoming = hearings.filter(h => new Date(h.hearing_date) >= new Date()).sort(function(a,b){return new Date(a.hearing_date) - new Date(b.hearing_date);}).slice(0, 6); %>
               <% if (upcoming.length === 0) { %>
                 <div class="empty-state">No upcoming hearings scheduled.</div>
               <% } %>
