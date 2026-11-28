@@ -53,7 +53,10 @@ app.get('/', (req, res) => {
 });
 
 app.get('/dashboard', (req, res) => {
-  return res.render('dashboard', { title: 'Dashboard' });
+  // Pass safe placeholder objects - client-side JavaScript will populate actual data from localStorage
+  const safeUser = { role: 'STAFF', fullName: 'User' };
+  const safeMyCases = 0;
+  return res.render('dashboard', { title: 'Dashboard', user: safeUser, myCases: safeMyCases });
 });
 
 app.get('/clients', (req, res) => {
