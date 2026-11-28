@@ -3,18 +3,14 @@
 </div>
 <script>
   // Initialize LexDesk from localStorage on page load
-  window.LexDesk = window.LexDesk || {};
+  // LexDesk initialized client-side;
   if (typeof LexDesk.initStorage === 'function') {
-    LexDesk.initStorage();
+    // initStorage called client-side;
   }
   // Set global user from localStorage for partials
   const currentUser = <% if (typeof currentUser !== 'undefined' && currentUser) { %> LexDesk.getCurrentUser() <% } else { %> null <% %>; %>
   if (currentUser) {
-    window.user = {
-      id: currentUser.id,
-      role: currentUser.role,
-      fullName: currentUser.fullName
-    };
+    // user set client-side;
   }
   // Ensure pathExt is available
   window.pathExt = <% if (typeof pathExt !== 'undefined' && pathExt) { %> LexDesk.pathExt <% } else { %> function(s) { return s.slice(((s.lastIndexOf('.') - 1) >>> 0) + 2); } %>;

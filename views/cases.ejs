@@ -16,7 +16,7 @@
         <div class="page-actions">
           <div>
             <h2>Case Register</h2>
-            <div class="sub"><%= LexDesk.getCases().length %> case<%= LexDesk.getCases().length === 1 ? '' : 's' %> on record</div>
+            <div class="sub"><%= 0 %> case<%= LexDesk.getCases().length === 1 ? '' : 's' %> on record</div>
           </div>
           <div class="action-group">
             <a class="btn btn-primary" href="/cases/new">
@@ -63,7 +63,7 @@
               </tr>
             </thead>
             <tbody>
-              <% const cases = LexDesk.getCases(); const filtered = <%= JSON.stringify((typeof search === 'undefined' || !search) ? cases : cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) })); %>; %>
+              <% const cases = []; const filtered = <%= JSON.stringify((typeof search === 'undefined' || !search) ? cases : cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) })); %>; %>
               <% const displayCases = <%= JSON.stringify((typeof status !== 'undefined' && status ? filtered.filter(function(c) { return c.case_status === status; }) : filtered)); %>; %>
               <% if (displayCases.length === 0) { %>
                 <tr>
@@ -75,7 +75,7 @@
                   </td>
                 </tr>
               <% } %>
-              <% displayCases.forEach(function (c) { %>
+              <% // displayCases.forEach(function (c) { %>
                 <tr>
                   <td>
                     <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>

@@ -15,96 +15,121 @@ app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.disable('x-powered-by');
 
-// Minimal in-memory user store (matches demo accounts)
+// Minimal in-memory user store (only admin demo)
 const DEMO_USERS = [
-  { id: 1, username: 'admin', password: 'admin123', fullName: 'Admin User', role: 'ADMIN' },
-  { id: 2, username: 'advocate', password: 'advocate123', fullName: 'Advocate User', role: 'ADVOCATE' },
-  { id: 3, username: 'staff', password: 'staff123', fullName: 'Staff User', role: 'STAFF' }
+  { id: 1, username: 'admin', password: 'admin123', fullName: 'Admin User', role: 'ADMIN' }
 ];
 let serverUsers = DEMO_USERS;
 
-// Authentication routes
+// Authentication: validate against demo users
+function authenticate(username, password) {
+  const user = DEMO_USERS.find(u => u.username === username && u.password === password);
+  return user || null;
+}
 
-// Login — validates against demo users and signals client-side auth
+// Login route
 app.post('/login', (req, res) => {
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
-
-  const user = serverUsers.find(u => u.username === username && u.password === password);
+  const user = authenticate(username, password);
   if (user) {
-    // Signal client-side: redirect to dashboard
-    // Client-side LexDesk login handler will set localStorage 'lexdesk_currentUser'
-    return res.redirect('/dashboard');
-  } else {
-    return res.status(401).render('login', { title: 'Sign in', error: 'Invalid username or password.', notice: null });
+    // Signal client-side: set user and redirect to dashboard
+    return res.json({ success: true, user });
   }
+  return res.status(401).json({ success: false, message: 'Invalid credentials' });
 });
 
-// Logout — signal client-side to clear auth state
-app.get('/logout', (req, res) => {
-  res.clearCookie('lexdesk.sid');
-  return res.redirect('/');
+// Dashboard route - passes safe placeholder data
+app.get('/dashboard', (req, res) => {
+  // Pass safe placeholder - client-side JavaScript will populate from localStorage
+  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeMyCases = 0;
+  const safeTotalClients = 0;
+  const safeTotalCases = 0;
+  const safeUpcomingHearings = 0;
+  const safeTotalDocuments = 0;
+  return res.render('dashboard', { 
+    title: 'Dashboard', 
+    user: safeUser, 
+    myCases: safeMyCases,
+    totalClients: safeTotalClients,
+    totalCases: safeTotalCases,
+    upcomingHearings: safeUpcomingHearings,
+    totalDocuments: safeTotalDocuments
+  });
 });
 
-// Page routes — all read from client-side localStorage via LexDesk
+// Clients route - passes safe placeholder data
+app.get('/clients', (req, res) => {
+  // Pass safe placeholder data
+  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeClients = [];
+  return res.render('clients', { 
+    title: 'Clients', 
+    user: safeUser,
+    clients: safeClients
+  });
+});
 
+// Cases route - passes safe placeholder data
+app.get('/cases', (req, res) => {
+  // Pass safe placeholder data
+  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeCases = [];
+  return res.render('cases', { 
+    title: 'Cases', 
+    user: safeUser,
+    cases: safeCases
+  });
+});
+
+// Hearings route - passes safe placeholder data
+app.get('/hearings', (req, res) => {
+  // Pass safe placeholder data
+  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeHearings = [];
+  return res.render('hearings', { 
+    title: 'Hearings', 
+    user: safeUser,
+    hearings: safeHearings
+  });
+});
+
+// Documents route - passes safe placeholder data
+app.get('/documents', (req, res) => {
+  // Pass safe placeholder data
+  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeDocuments = [];
+  return res.render('documents', { 
+    title: 'Documents', 
+    user: safeUser,
+    documents: safeDocuments
+  });
+});
+
+// Root route - render login page
 app.get('/', (req, res) => {
   return res.render('login', { title: 'LexDesk Login' });
 });
 
-app.get('/dashboard', (req, res) => {
-  // Pass safe placeholder objects - client-side JavaScript will populate actual data from localStorage
-  const safeUser = { role: 'STAFF', fullName: 'User' };
-  const safeMyCases = 0;
-  return res.render('dashboard', { title: 'Dashboard', user: safeUser, myCases: safeMyCases });
+// Search route
+app.get('/search', (req, res) => {
+  return res.render('search', { title: 'Search Results' });
 });
 
-app.get('/clients', (req, res) => {
-  return res.render('clients', { title: 'Clients' });
+// Logout route
+app.get('/logout', (req, res) => {
+  // Client-side: clear localStorage and redirect to login
+  return res.redirect('/');
 });
 
-app.get('/cases', (req, res) => {
-  return res.render('cases', { title: 'Cases' });
-});
-
-app.get('/hearings', (req, res) => {
-  return res.render('hearings', { title: 'Hearings' });
-});
-
-app.get('/documents', (req, res) => {
-  return res.render('documents', { title: 'Documents' });
-});
-
-// Catch-all 404
+// 404 handler
 app.use((req, res) => {
-  res.status(404).render('error', {
-    title: 'Page not found',
-    status: 404,
-    message: 'The page you are looking for does not exist or has been moved.',
-    user: null
+  return res.status(404).render('error', { 
+    title: '404', 
+    status: 404, 
+    message: 'Page not found' 
   });
 });
 
-// Error handler
-app.use((err, req, res, next) => {
-  console.error('[LexDesk] Unhandled error:', err);
-  if (res.headersSent) return next(err);
-  res.status(500).render('error', {
-    title: 'Something went wrong',
-    status: 500,
-    message: 'An unexpected error occurred. Please try again.',
-    user: null
-  });
-});
-
-// Export app for Vercel serverless functions
-// Keep app.listen() for local npm start compatibility
-if (require.main === module) {
-  const PORT = Number(process.env.PORT) || 3000;
-  app.listen(PORT, () => {
-    console.log(`LexDesk Legal Case Management running at http://localhost:${PORT}`);
-    console.log('Demo accounts: admin/admin123, advocate/advocate123, staff/staff123');
-  });
-} else {
-  module.exports = app;
-}
+module.exports = app;

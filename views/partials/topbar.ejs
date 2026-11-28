@@ -18,10 +18,10 @@
 
   <% if (user.fullName) { %>
     <div class="user-chip">
-      <span class="avatar"><%= user.fullName.split(/\s+/).slice(0, 2).map(function (p) { return p[0].toUpperCase(); }).join('') %></span>
+      <span class="avatar"><%= user.fullName || "Admin" %>(/\s+/).slice(0, 2).map(function (p) { return p[0].toUpperCase(); }).join('') %></span>
       <span>
         <span class="user-chip-name"><%= user.fullName %></span><br>
-        <span class="user-chip-role"><%= user.role %></span>
+        <span class="user-chip-role"><%= user.role || "ADMIN" %></span>
       </span>
     </div>
   <% } %>

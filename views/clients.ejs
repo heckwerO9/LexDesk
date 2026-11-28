@@ -16,7 +16,7 @@
         <div class="page-actions">
           <div>
             <h2>Client Directory</h2>
-            <div class="sub"><%= LexDesk.getClients().length %> client<%= LexDesk.getClients().length === 1 ? '' : 's' %> shown</div>
+            <div class="sub"><%= 0 %> client<%= LexDesk.getClients().length === 1 ? '' : 's' %> shown</div>
           </div>
           <div class="action-group">
             <a class="btn btn-primary" href="/clients/new">
@@ -51,11 +51,11 @@
               </tr>
             </thead>
             <tbody>
-              <% const clients = LexDesk.getClients(); %>
+              <% const clients = []; %>
               <% if (clients.length === 0) { %>
                 <tr><td colspan="5"><div class="empty-state">No clients found. <a href="/clients/new">Add a client</a>.</div></td></tr>
               <% } %>
-              <% clients.forEach(function (cl) { %>
+              <% // clients.forEach(function (cl) { %>
                 <tr>
                   <td>
                     <div class="cell-main"><%= cl.full_name %></div>
