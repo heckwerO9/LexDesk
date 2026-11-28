@@ -2,6 +2,7 @@
 
 const express = require('express');
 const path = require('path');
+const cookieParser = require('cookie-parser');
 
 const app = express();
 
@@ -9,6 +10,7 @@ const app = express();
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(cookieParser()); // Add cookie parser
 
 // EJS configuration
 app.set('view engine', 'ejs');
@@ -19,7 +21,6 @@ app.disable('x-powered-by');
 const DEMO_USERS = [
   { id: 1, username: 'admin', password: 'admin123', fullName: 'Admin User', role: 'ADMIN' }
 ];
-let serverUsers = DEMO_USERS;
 
 // Authentication: validate against demo users
 function authenticate(username, password) {
@@ -27,27 +28,54 @@ function authenticate(username, password) {
   return user || null;
 }
 
-// Login route
+// Login route - sets auth cookie on success
 app.post('/login', (req, res) => {
   const username = String(req.body.username || '').trim();
   const password = String(req.body.password || '');
   const user = authenticate(username, password);
   if (user) {
-    // Signal client-side: set user and redirect to dashboard
+    // Set auth cookie for session persistence
+    res.cookie('lexdesk_auth', JSON.stringify(user), {
+      httpOnly: true,
+      maxAge: 24 * 60 * 60 * 1000, // 24 hours
+      sameSite: 'lax'
+    });
     return res.json({ success: true, user });
   }
   return res.status(401).json({ success: false, message: 'Invalid credentials' });
 });
 
-// Dashboard route - passes safe placeholder data
+// Dashboard route - checks auth cookie
 app.get('/dashboard', (req, res) => {
-  // Pass safe placeholder - client-side JavaScript will populate from localStorage
-  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
-  const safeMyCases = 0;
-  const safeTotalClients = 0;
-  const safeTotalCases = 0;
-  const safeUpcomingHearings = 0;
-  const safeTotalDocuments = 0;
+  // Check for auth cookie
+  const authCookie = req.cookies.lexdesk_auth;
+  let user = null;
+  
+  if (authCookie) {
+    try {
+      user = JSON.parse(authCookie);
+      // Verify the user still exists in our demo users
+      const validUser = DEMO_USERS.find(u => u.username === user.username && u.password === user.password);
+      if (validUser) {
+        user = validUser;
+      } else {
+        // Invalid cookie, clear it
+        res.clearCookie('lexdesk_auth');
+      }
+    } catch (e) {
+      // Malformed cookie, clear it
+      res.clearCookie('lexdesk_auth');
+    }
+  }
+  
+  // Pass safe placeholder data - if no auth cookie, still render with defaults
+  const safeUser = user || { role: 'STAFF', fullName: 'User' };
+  const safeMyCases = user ? 5 : 0;
+  const safeTotalClients = user ? 3 : 0;
+  const safeTotalCases = user ? 10 : 0;
+  const safeUpcomingHearings = user ? 3 : 0;
+  const safeTotalDocuments = user ? 5 : 0;
+  
   return res.render('dashboard', { 
     title: 'Dashboard', 
     user: safeUser, 
@@ -59,10 +87,9 @@ app.get('/dashboard', (req, res) => {
   });
 });
 
-// Clients route - passes safe placeholder data
+// Clients route
 app.get('/clients', (req, res) => {
-  // Pass safe placeholder data
-  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : { role: 'ADMIN', fullName: 'Admin User' };
   const safeClients = [];
   return res.render('clients', { 
     title: 'Clients', 
@@ -71,10 +98,9 @@ app.get('/clients', (req, res) => {
   });
 });
 
-// Cases route - passes safe placeholder data
+// Cases route
 app.get('/cases', (req, res) => {
-  // Pass safe placeholder data
-  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : { role: 'ADMIN', fullName: 'Admin User' };
   const safeCases = [];
   return res.render('cases', { 
     title: 'Cases', 
@@ -83,10 +109,9 @@ app.get('/cases', (req, res) => {
   });
 });
 
-// Hearings route - passes safe placeholder data
+// Hearings route
 app.get('/hearings', (req, res) => {
-  // Pass safe placeholder data
-  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : { role: 'ADMIN', fullName: 'Admin User' };
   const safeHearings = [];
   return res.render('hearings', { 
     title: 'Hearings', 
@@ -95,10 +120,9 @@ app.get('/hearings', (req, res) => {
   });
 });
 
-// Documents route - passes safe placeholder data
+// Documents route
 app.get('/documents', (req, res) => {
-  // Pass safe placeholder data
-  const safeUser = { role: 'ADMIN', fullName: 'Admin User' };
+  const safeUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : { role: 'ADMIN', fullName: 'Admin User' };
   const safeDocuments = [];
   return res.render('documents', { 
     title: 'Documents', 
@@ -109,6 +133,8 @@ app.get('/documents', (req, res) => {
 
 // Root route - render login page
 app.get('/', (req, res) => {
+  // Clear any stale auth cookie on fresh page load
+  res.clearCookie('lexdesk_auth');
   return res.render('login', { title: 'LexDesk Login' });
 });
 
@@ -117,9 +143,9 @@ app.get('/search', (req, res) => {
   return res.render('search', { title: 'Search Results' });
 });
 
-// Logout route
+// Logout route - clear auth cookie
 app.get('/logout', (req, res) => {
-  // Client-side: clear localStorage and redirect to login
+  res.clearCookie('lexdesk_auth');
   return res.redirect('/');
 });
 

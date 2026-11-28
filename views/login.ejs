@@ -72,6 +72,18 @@
 
           <button class="login-submit" type="submit">Sign in to LexDesk</button>
         </form>
+
+        <div class="demo-credentials">
+          <div class="demo-credentials-title">DEMO LOGIN CREDENTIALS</div>
+          <div class="demo-credentials-row">
+            <span>ID / Username:</span>
+            <code>admin</code>
+          </div>
+          <div class="demo-credentials-row">
+            <span>Password:</span>
+            <code>admin123</code>
+          </div>
+        </div>
       </div>
     </section>
   </div>
@@ -79,7 +91,7 @@
   <script src="/js/app.js"></script>
 
   <script>
-    // Login form handling with server-side authentication
+    // Login form handling with cookie-based authentication
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
 
@@ -97,9 +109,8 @@
       .then(response => response.json())
       .then(data => {
         if (data.success) {
-          // Save user to localStorage
-          localStorage.setItem('lexdesk_currentUser', JSON.stringify(data.user));
-          // Redirect to dashboard
+          // Save authentication cookie and redirect to dashboard
+          // The cookie is set by the server, just redirect
           window.location.href = '/dashboard';
         } else {
           // Show error message

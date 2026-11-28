@@ -121,7 +121,6 @@
                   <% if (recent.length === 0) { %>
                     <tr><td colspan="5"><div class="empty-state">No cases yet. <a href="/cases/new">Create the first case</a>.</div></td></tr>
                   <% } %>
-                  <% // No recent cases available in server-rendered view %>
                   <tr>
                     <td colspan="5"><div class="empty-state">No cases yet. <a href="/cases/new">Create the first case</a>.</div></td>
                   </tr>
@@ -180,7 +179,6 @@
               <a class="btn btn-secondary btn-sm" href="/hearings">View all</a>
             </div>
             <div class="hearing-list">
-              <!-- sorted upcoming removed -->
               <% if (upcoming.length === 0) { %>
                 <div class="empty-state">No upcoming hearings scheduled.</div>
               <% } %>
@@ -236,29 +234,9 @@
   </div>
 
   <script>
-    // Initialize LexDesk global from localStorage
-    LexDesk.initStorage();
-
-    // Set user from localStorage for the template
-    const currentUser = LexDesk.getCurrentUser();
-    if (currentUser) {
-      // User is logged in - continue
-      // Set role-specific data
-      window.user = {
-        id: currentUser.id,
-        role: currentUser.role,
-        fullName: currentUser.fullName
-      };
-    } else {
-      // Not logged in, redirect to login
-      window.location.href = '/';
-    }
-
-    // Helper functions available in EJS context
-    window.formatDate = LexDesk.formatDate;
-    window.formatDateTime = LexDesk.formatDateTime;
-    window.statusClass = LexDesk.statusClass;
-    window.pathExt = LexDesk.pathExt;
+    // Dashboard initialization - user auth status checked via cookie
+    // User info is already available from server-side rendering
+    // No LexDesk browser references needed on server
   </script>
   <script src="/js/app.js"></script>
 
