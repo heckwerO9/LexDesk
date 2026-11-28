@@ -1,0 +1,10 @@
+<% if (typeof flash !== 'undefined' && flash) { %>
+  <div class="flash <%= flash.type === 'error' ? 'flash-error' : 'flash-success' %>" role="alert">
+    <% if (flash.type === 'error') { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5h.01"/></svg>
+    <% } else { %>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.5l2.6 2.6L16 9.5"/></svg>
+    <% } %>
+    <span><%= flash.message %></span>
+  </div>
+<% } %>

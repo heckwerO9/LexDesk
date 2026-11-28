@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="#{title.page}">Legal Case Management</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #34495e;
+            --accent-color: #3498db;
+            --light-bg: #f8f9fa;
+            --card-bg: #ffffff;
+            --sidebar-width: 240px;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--light-bg);
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: var(--primary-color);
+            color: white;
+            min-height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            padding: 20px 15px;
+            z-index: 100;
+            box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        }
+
+        .sidebar-brand {
+            padding: 10px 15px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 20px;
+            display: block;
+            text-align: center;
+        }
+
+        .sidebar-brand i {
+            font-size: 1.5rem;
+            margin-right: 10px;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .sidebar-menu li {
+            margin-bottom: 5px;
+        }
+
+        .sidebar-menu a {
+            color: rgba(255,255,255,0.7);
+            text-decoration: none;
+            padding: 10px 15px;
+            border-radius: 5px;
+            display: block;
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(255,255,255,0.1);
+            color: white;
+        }
+
+        .sidebar-menu a i {
+            margin-right: 10px;
+            width: 20px;
+            text-align: center;
+        }
+
+        /* Top Nav */
+        .top-nav {
+            margin-left: var(--sidebar-width);
+            padding: 20px 25px;
+            background: white;
+            min-height: 60px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            z-index: 90;
+        }
+
+        .top-nav .nav-left,
+        .top-nav .nav-right {
+            display: flex;
+            align-items: center;
+        }
+
+        .top-nav .nav-left h1 {
+            margin: 0;
+            font-size: 1.2rem;
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        .top-nav .nav-right {
+            margin-left: auto;
+        }
+
+        .top-nav .user-profile {
+            margin-left: 15px;
+        }
+
+        .top-nav .user-profile img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--primary-color);
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 25px;
+            width: calc(100% - var(--sidebar-width));
+        }
+
+        .main-content .page-header {
+            margin-bottom: 20px;
+        }
+
+        .main-content .page-header h2 {
+            margin: 0;
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: none;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            background: #f8f9fa;
+            border-bottom: 1px solid #eee;
+            border-radius: 8px 8px 0 0;
+            padding: 12px 15px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .card-body {
+            padding: 15px;
+        }
+
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th,
+        .data-table td {
+            padding: 10px 15px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+        }
+
+        .data-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .data-table tr:hover {
+            background: #fafafa;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: var(--accent-color);
+            color: white;
+            border: none;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+            border: none;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+            border: none;
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+            border: none;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+            border: none;
+        }
+
+        /* Flash messages */
+        .flash-message {
+            padding: 10px 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+        }
+
+        .flash-message.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .flash-message.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .flash-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                position: relative;
+                min-height: auto;
+                box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            }
+
+            .top-nav {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" th:fragment="sidebar">
+        <a href="#" class="sidebar-brand">
+            <i class="fas fa-gavel"></i> LegalCase
+        </a>
+
+        <ul class="sidebar-menu" th:fragment="menuItems">
+            <li>
+                <a href="/dashboard" th:classactive="'active'">
+                    <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="/cases" th:classactive="'active'">
+                    <i class="fas fa-folder me-2"></i>Cases
+                </a>
+            </li>
+            <li>
+                <a href="/clients" th:classactive="'active'">
+                    <i class="fas fa-users me-2"></i>Clients
+                </a>
+            </li>
+            <li>
+                <a href="/hearings" th:classactive="'active'">
+                    <i class="fas fa-calendar me-2"></i>Hearings
+                </a>
+            </li>
+            <li>
+                <a href="/documents" th:classactive="'active'">
+                    <i class="fas fa-file me-2"></i>Documents
+                </a>
+            </li>
+            <li>
+                <a href="/search" th:classactive="'active'">
+                    <i class="fas fa-search me-2"></i>Search
+                </a>
+            </li>
+        </ul>
+
+        <div style="margin-top: auto;">
+            <a href="/profile" class="sidebar-menu-link">
+                <i class="fas fa-user me-2"></i>Profile
+            </a>
+            <a href="/logout" class="sidebar-menu-link text-danger">
+                <i class="fas fa-sign-out-alt me-2"></i>Logout
+            </a>
+        </div>
+    </div>
+
+    <!-- Top Navigation -->
+    <nav class="top-nav" th:fragment="topNav">
+        <div class="nav-left">
+            <h1><i class="fas fa-gavel me-2"></i>LegalCase</h1>
+        </div>
+
+        <div class="nav-right">
+            <div class="user-profile">
+                <span class="mx-2" th:text="${#authentication.principal.username}">Admin</span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content" th:fragment="content">
+        <div class="page-header">
+            <h2 th:text="#{title.content}">Dashboard</h2>
+        </div>
+    </div>
+
+    <!-- Flash Messages -->
+    <div th:if="${flash.message}" th:classappend="${flash.type}? 'flash-message success' : 'flash-message'">
+        <span th:text="${flash.message}">Message</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="mt-auto" style="margin-left: var(--sidebar-width); padding: 15px 25px; border-top: 1px solid #eee; color: #666; font-size: 0.85rem;">
+        <div class="float-end">
+            <a href="#">v1.0.0</a>
+        </div>
+        <div>
+            <span>Legal Case Management System</span>
+        </div>
+    </footer>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+    <script th:src="@{/js/main.js}"></script>
+</body>
+</html>

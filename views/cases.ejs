@@ -1,0 +1,92 @@
+<%- include('partials/shell-start') %>
+
+<div class="page-actions">
+  <div>
+    <h2>Case Register</h2>
+    <div class="sub"><%= counts.total %> case<%= counts.total === 1 ? '' : 's' %> on record</div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-primary" href="/cases/new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      New Case
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <form class="filter-bar" method="get" action="/cases">
+    <div class="filter-field">
+      <label for="search">Search</label>
+      <input id="search" type="text" name="search" value="<%= search %>" placeholder="Case number, title, client, court…">
+    </div>
+    <div class="filter-field">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="">All statuses</option>
+        <% statuses.forEach(function (s) { %>
+          <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+        <% }); %>
+      </select>
+    </div>
+    <div class="action-group">
+      <button class="btn btn-primary" type="submit">Apply filters</button>
+      <a class="btn btn-secondary" href="/cases">Reset</a>
+    </div>
+  </form>
+
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Case</th>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Court</th>
+          <th>Advocate</th>
+          <th>Filed</th>
+          <th>Status</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (cases.length === 0) { %>
+          <tr>
+            <td colspan="8">
+              <div class="empty-state">
+                No cases match your filters.
+                <div class="mt-1"><a href="/cases">Clear filters</a> or <a href="/cases/new">create a new case</a>.</div>
+              </div>
+            </td>
+          </tr>
+        <% } %>
+        <% cases.forEach(function (c) { %>
+          <tr>
+            <td>
+              <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
+              <div class="cell-sub mono"><%= c.case_number %></div>
+            </td>
+            <td><%= c.client_name %></td>
+            <td><%= c.case_type %></td>
+            <td><%= c.court_name || '—' %></td>
+            <td><%= c.assigned_advocate || '—' %></td>
+            <td class="cell-nowrap"><%= formatDate(c.filing_date) %></td>
+            <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
+            <td>
+              <div class="actions" style="justify-content: flex-end;">
+                <a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>">View</a>
+                <a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>/edit">Edit</a>
+                <% if (canDelete) { %>
+                  <form method="post" action="/cases/<%= c.id %>/delete" data-confirm="Delete case <%= c.case_number %>? This also removes its hearings.">
+                    <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>

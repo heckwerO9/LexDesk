@@ -1,0 +1,20 @@
+{
+  "name": "lexdesk-legal-case-management",
+  "version": "2.0.0",
+  "private": true,
+  "description": "LexDesk - Legal Case Management System (Node.js + Express + SQLite)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "dependencies": {
+    "ejs": "^3.1.10",
+    "express": "^4.21.2",
+    "express-session": "^1.18.1",
+    "multer": "^2.0.2"
+  }
+}

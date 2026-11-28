@@ -1,0 +1,19 @@
+<%- include('partials/head') %>
+<body>
+  <div class="error-wrap">
+    <div class="error-card">
+      <div class="error-code"><%= status %></div>
+      <h1><%= title %></h1>
+      <p><%= message %></p>
+      <div class="action-group" style="justify-content: center;">
+        <% if (typeof user !== 'undefined' && user) { %>
+          <a class="btn btn-primary" href="/dashboard">Back to dashboard</a>
+          <a class="btn btn-secondary" href="/cases">Browse cases</a>
+        <% } else { %>
+          <a class="btn btn-primary" href="/login">Go to sign in</a>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

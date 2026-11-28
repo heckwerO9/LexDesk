@@ -1,0 +1,113 @@
+<%- include('partials/shell-start') %>
+<% const v = (x) => (x === null || x === undefined ? '' : x); %>
+
+<div class="page-actions">
+  <div>
+    <h2><%= mode === 'create' ? 'Create New Case' : 'Edit Case' %></h2>
+    <div class="sub"><%= mode === 'create' ? 'Register a new matter and assign it to a client.' : 'Update the details for ' + caseRow.case_number + '.' %></div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-secondary" href="<%= mode === 'edit' ? '/cases/' + caseRow.id : '/cases' %>">Cancel</a>
+  </div>
+</div>
+
+<% if (errors && errors.length) { %>
+  <div class="form-errors">
+    <strong>Please correct the following:</strong>
+    <ul>
+      <% errors.forEach(function (e) { %><li><%= e %></li><% }); %>
+    </ul>
+  </div>
+<% } %>
+
+<div class="card form-card">
+  <form method="post" action="<%= mode === 'create' ? '/cases' : '/cases/' + caseRow.id %>">
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="field">
+          <label for="case_number">Case Number</label>
+          <input id="case_number" type="text" name="case_number" value="<%= v(caseRow.case_number) %>" readonly>
+          <span class="hint"><%= mode === 'create' ? 'Generated automatically. You may override it.' : 'Case numbers cannot be changed.' %></span>
+        </div>
+
+        <div class="field">
+          <label for="case_type">Case Type <span class="req">*</span></label>
+          <select id="case_type" name="case_type" required>
+            <% types.forEach(function (t) { %>
+              <option value="<%= t %>" <%= caseRow.case_type === t ? 'selected' : '' %>><%= t %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="field span-2">
+          <label for="case_title">Case Title <span class="req">*</span></label>
+          <input id="case_title" type="text" name="case_title" value="<%= v(caseRow.case_title) %>" placeholder="e.g. Anderson v. Springfield Municipality" required>
+        </div>
+
+        <div class="field">
+          <label for="client_id">Client <span class="req">*</span></label>
+          <select id="client_id" name="client_id" required>
+            <option value="">Select a client…</option>
+            <% clients.forEach(function (cl) { %>
+              <option value="<%= cl.id %>" <%= Number(caseRow.client_id) === cl.id ? 'selected' : '' %>><%= cl.full_name %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="opponent_name">Opposing Party</label>
+          <input id="opponent_name" type="text" name="opponent_name" value="<%= v(caseRow.opponent_name) %>" placeholder="Opponent or respondent">
+        </div>
+
+        <div class="field">
+          <label for="court_name">Court</label>
+          <input id="court_name" type="text" name="court_name" value="<%= v(caseRow.court_name) %>" placeholder="e.g. Springfield District Court">
+        </div>
+
+        <div class="field">
+          <label for="judge_name">Judge</label>
+          <input id="judge_name" type="text" name="judge_name" value="<%= v(caseRow.judge_name) %>" placeholder="Presiding judge">
+        </div>
+
+        <div class="field">
+          <label for="assigned_advocate">Assigned Advocate</label>
+          <input id="assigned_advocate" type="text" name="assigned_advocate" value="<%= v(caseRow.assigned_advocate) %>" placeholder="Advocate name">
+        </div>
+
+        <div class="field">
+          <label for="case_status">Status <span class="req">*</span></label>
+          <select id="case_status" name="case_status" required>
+            <% statuses.forEach(function (s) { %>
+              <option value="<%= s %>" <%= caseRow.case_status === s ? 'selected' : '' %>><%= s %></option>
+            <% }); %>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="filing_date">Filing Date <span class="req">*</span></label>
+          <input id="filing_date" type="date" name="filing_date" value="<%= v(caseRow.filing_date) %>" required>
+        </div>
+
+        <div class="field">
+          <label for="next_hearing_date">Next Hearing Date</label>
+          <input id="next_hearing_date" type="date" name="next_hearing_date" value="<%= v(caseRow.next_hearing_date) %>">
+          <span class="hint">Also updated automatically when hearings are scheduled.</span>
+        </div>
+
+        <div class="field span-2">
+          <label for="description">Case Description</label>
+          <textarea id="description" name="description" placeholder="Summary of the matter, key facts and strategy…"><%= v(caseRow.description) %></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-body" style="padding-top: 0;">
+      <div class="form-actions">
+        <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Create Case' : 'Save Changes' %></button>
+        <a class="btn btn-secondary" href="<%= mode === 'edit' ? '/cases/' + caseRow.id : '/cases' %>">Cancel</a>
+      </div>
+    </div>
+  </form>
+</div>
+
+<%- include('partials/shell-end') %>

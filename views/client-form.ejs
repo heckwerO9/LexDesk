@@ -1,0 +1,103 @@
+<%- include('partials/shell-start') %>
+<% const v = (x) => (x === null || x === undefined ? '' : x); %>
+
+<div class="page-actions">
+  <div>
+    <h2><%= mode === 'create' ? 'Add New Client' : 'Edit Client' %></h2>
+    <div class="sub"><%= mode === 'create' ? 'Store contact details for a new client.' : 'Update contact information and review linked cases.' %></div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-secondary" href="/clients">Back to clients</a>
+  </div>
+</div>
+
+<% if (errors && errors.length) { %>
+  <div class="form-errors">
+    <strong>Please correct the following:</strong>
+    <ul><% errors.forEach(function (e) { %><li><%= e %></li><% }); %></ul>
+  </div>
+<% } %>
+
+<div class="<%= mode === 'edit' ? 'grid-2-even' : '' %>">
+  <div class="card form-card">
+    <form method="post" action="<%= mode === 'create' ? '/clients' : '/clients/' + clientRow.id %>">
+      <div class="card-body">
+        <div class="form-grid">
+          <div class="field span-2">
+            <label for="full_name">Full Name / Organisation <span class="req">*</span></label>
+            <input id="full_name" type="text" name="full_name" value="<%= v(clientRow.full_name) %>" placeholder="e.g. Robert Anderson" required>
+          </div>
+
+          <div class="field">
+            <label for="client_type">Client Type</label>
+            <select id="client_type" name="client_type">
+              <% types.forEach(function (t) { %>
+                <option value="<%= t %>" <%= clientRow.client_type === t ? 'selected' : '' %>><%= t %></option>
+              <% }); %>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="phone">Phone</label>
+            <input id="phone" type="text" name="phone" value="<%= v(clientRow.phone) %>" placeholder="e.g. 555-0101">
+          </div>
+
+          <div class="field span-2">
+            <label for="email">Email</label>
+            <input id="email" type="email" name="email" value="<%= v(clientRow.email) %>" placeholder="client@example.com">
+          </div>
+
+          <div class="field span-2">
+            <label for="address">Address</label>
+            <input id="address" type="text" name="address" value="<%= v(clientRow.address) %>" placeholder="Street, city, state">
+          </div>
+
+          <div class="field span-2">
+            <label for="notes">Notes</label>
+            <textarea id="notes" name="notes" placeholder="Preferences, background and other notes…"><%= v(clientRow.notes) %></textarea>
+          </div>
+        </div>
+      </div>
+
+      <div class="card-body" style="padding-top: 0;">
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit"><%= mode === 'create' ? 'Add Client' : 'Save Changes' %></button>
+          <a class="btn btn-secondary" href="/clients">Cancel</a>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <% if (mode === 'edit' && typeof cases !== 'undefined') { %>
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">Linked Cases</div>
+          <div class="card-sub"><%= cases.length %> case<%= cases.length === 1 ? '' : 's' %> for this client</div>
+        </div>
+        <a class="btn btn-secondary btn-sm" href="/cases/new">New case</a>
+      </div>
+      <div class="table-wrap">
+        <table class="data" style="min-width: 0;">
+          <thead><tr><th>Case</th><th>Status</th></tr></thead>
+          <tbody>
+            <% if (cases.length === 0) { %>
+              <tr><td colspan="2"><div class="empty-state">No cases linked to this client.</div></td></tr>
+            <% } %>
+            <% cases.forEach(function (c) { %>
+              <tr>
+                <td>
+                  <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
+                  <div class="cell-sub mono"><%= c.case_number %></div>
+                </td>
+                <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  <% } %>
+</div>
+
+<%- include('partials/shell-end') %>

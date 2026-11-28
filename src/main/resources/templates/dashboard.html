@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Legal Case Management System</title>
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/css/bootstrap.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<nav class="sidebar">
+    <a href="#" class="sidebar-brand">
+        <i class="fas fa-gavel me-2"></i> LegalCase
+    </a>
+
+    <ul class="sidebar-menu">
+        <li>
+            <a href="/dashboard" class="active">
+                <i class="fas fa-tachometer-alt me-2"></i>Dashboard
+            </a>
+        </li>
+        <li>
+            <a href="/cases">
+                <i class="fas fa-folder me-2"></i>Cases
+            </a>
+        </li>
+        <li>
+            <a href="/clients">
+                <i class="fas fa-users me-2"></i>Clients
+            </a>
+        </li>
+        <li>
+            <a href="/hearings">
+                <i class="fas fa-calendar me-2"></i>Hearings
+            </a>
+        </li>
+        <li>
+            <a href="/documents">
+                <i class="fas fa-file me-2"></i>Documents
+            </a>
+        </li>
+        <li>
+            <a href="/search">
+                <i class="fas fa-search me-2"></i>Search
+            </a>
+        </li>
+    </ul>
+
+    <div style="margin-top: auto;">
+        <a href="/profile" class="sidebar-menu-link">
+            <i class="fas fa-user me-2"></i>Profile
+        </a>
+        <a href="/logout" class="sidebar-menu-link text-danger">
+            <i class="fas fa-sign-out-alt me-2"></i>Logout
+        </a>
+    </div>
+</nav>
+
+<!-- Top Navigation -->
+<nav class="top-nav">
+    <div class="nav-left">
+        <h1><i class="fas fa-gavel me-2"></i>LegalCase</h1>
+    </div>
+    <div class="nav-right">
+        <div class="user-profile">
+            <span class="mx-2" th:text="${#authentication.principal.username}">Admin</span>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="main-content">
+
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card">
+                <div class="card-header" style="background: var(--primary-color); color: white;">
+                    <h5>Total Cases</h5>
+                </div>
+                <div class="card-body">
+                    <h2 id="totalCases" th:text="${totalCases}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card">
+                <div class="card-header" style="background: #27ae60; color: white;">
+                    <h5>Active Cases</h5>
+                </div>
+                <div class="card-body">
+                    <h2 id="activeCases" th:text="${activeCases}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card">
+                <div class="card-header" style="background: #f39c12; color: white;">
+                    <h5>Closed Cases</h5>
+                </div>
+                <div class="card-body">
+                    <h2 id="closedCases" th:text="${closedCases}">0</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card">
+                <div class="card-header" style="background: #e74c3c; color: white;">
+                    <h5>Upcoming Hearings</h5>
+                </div>
+                <div class="card-body">
+                    <h2 id="upcomingHearings" th:text="${upcomingHearings}">0</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Case Status Distribution</h5>
+                </div>
+                <div class="card-body">
+                    <canvas id="statusChart" width="400" height="200"></canvas>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Cases</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group" id="recentCasesList">
+                        <li class="list-group-item">Loading recent cases...</li>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Recent Activity</h5>
+                </div>
+                <div class="card-body" id="recentActivity">
+                    <div class="alert alert-info" role="alert">
+                        No recent activity
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 mb-3">
+            <div class="card">
+                <div class="card-header">
+                    <h5>Upcoming Hearings This Week</h5>
+                </div>
+                <div class="card-body">
+                    <div class="list-group" id="upcomingHearingsList">
+                        <li class="list-group-item">Loading upcoming hearings...</li>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.3/js/bootstrap.bundle.min.js"></script>
+<script th:src="@{/js/dashboard.js}"></script>
+</body>
+</html>

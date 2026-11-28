@@ -1,0 +1,63 @@
+<%- include('partials/shell-start') %>
+
+<div class="page-actions">
+  <div>
+    <h2>Hearing Calendar</h2>
+    <div class="sub"><%= hearings.length %> hearing<%= hearings.length === 1 ? '' : 's' %> <%= scope === 'upcoming' ? 'upcoming' : 'on record' %></div>
+  </div>
+  <div class="action-group">
+    <a class="btn btn-secondary" href="/hearings?scope=<%= scope === 'upcoming' ? 'all' : 'upcoming' %>">
+      <%= scope === 'upcoming' ? 'Show all hearings' : 'Show upcoming only' %>
+    </a>
+    <a class="btn btn-primary" href="/hearings/new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      Schedule Hearing
+    </a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Time</th>
+          <th>Case</th>
+          <th>Court / Room</th>
+          <th>Purpose</th>
+          <th>Notes</th>
+          <th class="text-right">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (hearings.length === 0) { %>
+          <tr><td colspan="7"><div class="empty-state">No hearings found. <a href="/hearings/new">Schedule one</a>.</div></td></tr>
+        <% } %>
+        <% hearings.forEach(function (h) { %>
+          <tr>
+            <td class="cell-nowrap"><%= formatDate(h.hearing_date) %></td>
+            <td class="cell-nowrap"><%= h.hearing_time || '—' %></td>
+            <td>
+              <div class="cell-main"><a href="/cases/<%= h.case_id %>"><%= h.case_title %></a></div>
+              <div class="cell-sub mono"><%= h.case_number %></div>
+            </td>
+            <td><%= h.court_room || h.case_court || '—' %></td>
+            <td><%= h.purpose || '—' %></td>
+            <td class="text-muted"><%= h.notes || '—' %></td>
+            <td>
+              <div class="actions" style="justify-content: flex-end;">
+                <a class="btn btn-secondary btn-sm" href="/hearings/<%= h.id %>/edit">Edit</a>
+                <form method="post" action="/hearings/<%= h.id %>/delete" data-confirm="Delete this hearing?">
+                  <button class="btn btn-danger btn-sm" type="submit">Delete</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('partials/shell-end') %>
