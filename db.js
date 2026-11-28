@@ -2,7 +2,7 @@
 
 /**
  * Database module - supports both Turso libSQL (for Vercel) and local node:sqlite.
- * When DATABASE_URL and AUTH_TOKEN env vars are set, uses Turso's hosted SQLite.
+ * When DATABASE_URL and TURSO_AUTH_TOKEN env vars are set, uses Turso's hosted SQLite.
  * Otherwise, falls back to local node:sqlite for local development with npm start.
  */
 
@@ -14,7 +14,7 @@ async function initDB() {
   if (initialized) return;
   
   const databaseUrl = process.env.DATABASE_URL;
-  const authToken = process.env.AUTH_TOKEN;
+  const authToken = process.env.TURSO_AUTH_TOKEN;
   
   if (databaseUrl && authToken) {
     try {

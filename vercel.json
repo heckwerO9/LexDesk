@@ -15,7 +15,7 @@
   ],
   "env": {
     "DATABASE_URL": "",
-    "AUTH_TOKEN": "",
+    "TURSO_AUTH_TOKEN": "",
     "SESSION_SECRET": "",
     "REDIS_URL": ""
   }
