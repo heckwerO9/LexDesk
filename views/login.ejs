@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>LexDesk — Legal Case Management</title>
+  <title>LexDesk Admin Login</title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
@@ -21,8 +21,8 @@
         </div>
       </div>
       <div class="login-hero">
-        <h1>Every case, client and hearing in one place.</h1>
-        <p>A complete practice-management workspace for modern legal teams — track matters, schedule hearings and keep documents organised.</p>
+        <h1>LexDesk Admin Login</h1>
+        <p>A complete practice-management workspace for modern legal teams.</p>
 
         <div class="login-features">
           <div class="login-feature">
@@ -37,10 +37,6 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M14 2.5H6.5A2.5 2.5 0 0 0 4 5v14a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 19V8.5z"/><path d="M14 2.5v6h6"/></svg>
             <span>Secure document storage and downloads</span>
           </div>
-          <div class="login-feature">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M12 3l7 3v5c0 4.5-3 8.2-7 9.5C8 19.2 5 15.5 5 11V6z"/><path d="M9 11.5l2 2 4-4"/></svg>
-            <span>Role-based access for admin, advocate and staff</span>
-          </div>
         </div>
       </div>
     </section>
@@ -50,11 +46,11 @@
         <h2>Welcome back</h2>
         <p class="login-sub">Sign in to access your legal workspace.</p>
 
-        <% if (false) { %>
-          <div class="login-notice"><%= notice %></div>
+        <% if (typeof notice !== 'undefined' && notice) { %>
+        <div class="login-notice"><%= notice %></div>
         <% } %>
-        <% if (false) { %>
-          <div class="login-error"><%= error %></div>
+        <% if (typeof error !== 'undefined' && error) { %>
+        <div class="login-error"><%= error %></div>
         <% } %>
 
         <form id="loginForm" method="post" novalidate>
@@ -76,13 +72,6 @@
 
           <button class="login-submit" type="submit">Sign in to LexDesk</button>
         </form>
-
-        <div class="demo-box">
-          <div class="demo-box-title">Demo accounts</div>
-          <div class="demo-row"><span>Administrator</span><code>admin / admin123</code></div>
-          <div class="demo-row"><span>Advocate</span><code>advocate / advocate123</code></div>
-          <div class="demo-row"><span>Staff</span><code>staff / staff123</code></div>
-        </div>
       </div>
     </section>
   </div>
@@ -90,35 +79,54 @@
   <script src="/js/app.js"></script>
 
   <script>
-    // Login form handling
+    // Login form handling with server-side authentication
     document.getElementById('loginForm').addEventListener('submit', function(e) {
       e.preventDefault();
+
       const username = document.getElementById('username').value.trim();
       const password = document.getElementById('password').value.trim();
 
-      // Initialize storage
-      LexDesk.initStorage();
-
-      const result = LexDesk.login(username, password);
-      if (result.success) {
-        // Redirect to dashboard
-        window.location.href = '/dashboard';
-      } else {
-        // Show error
+      // Send login request to server
+      fetch('/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password })
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          // Save user to localStorage
+          localStorage.setItem('lexdesk_currentUser', JSON.stringify(data.user));
+          // Redirect to dashboard
+          window.location.href = '/dashboard';
+        } else {
+          // Show error message
+          const noticeDiv = document.querySelector('.login-notice') || document.createElement('div');
+          noticeDiv.className = 'login-error';
+          noticeDiv.innerText = data.error || 'Invalid username or password.';
+          const form = this;
+          const existing = form.querySelector('.login-error');
+          if (existing) existing.remove();
+          const pos = form.querySelector('.login-field')?.parentNode;
+          if (pos) pos.insertBefore(noticeDiv, form.querySelector('.login-submit'));
+          else form.appendChild(noticeDiv);
+        }
+      })
+      .catch(error => {
+        console.error('Login error:', error);
         const noticeDiv = document.querySelector('.login-notice') || document.createElement('div');
         noticeDiv.className = 'login-error';
-        noticeDiv.innerText = result.error;
+        noticeDiv.innerText = 'Login failed. Please try again.';
         const form = this;
         const existing = form.querySelector('.login-error');
         if (existing) existing.remove();
         const pos = form.querySelector('.login-field')?.parentNode;
         if (pos) pos.insertBefore(noticeDiv, form.querySelector('.login-submit'));
         else form.appendChild(noticeDiv);
-      }
+      });
     });
-
-    // Initialize on page load
-    LexDesk.initStorage();
   </script>
 </body>
 </html>
