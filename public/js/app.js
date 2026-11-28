@@ -25,8 +25,362 @@ function initStorage() {
   if (!localStorage.getItem(LS_USERS)) {
     localStorage.setItem(LS_USERS, JSON.stringify(DEMO_USERS));
   }
-  // Seed sample data if first run (optional — uncomment to seed)
-  // seedSampleData();
+  // Seed sample data if first run
+  if (!localStorage.getItem(LS_CLIENTS)) {
+    seedSampleData();
+  }
+}
+
+/**
+ * Seed realistic demo data for college project demonstration.
+ * Runs once on first use; data persists in localStorage.
+ */
+function seedSampleData() {
+  // --- 6 Clients ---
+  const clients = [
+    {
+      id: 1,
+      full_name: 'Rahul Sharma',
+      email: 'rahul.sharma@lawmail.com',
+      phone: '+91-98765 43210',
+      address: '12, MG Road, Bangalore',
+      client_type: 'Property',
+      case_count: 0
+    },
+    {
+      id: 2,
+      full_name: 'Priya Verma',
+      email: 'priya.verma@lawmail.com',
+      phone: '+91-98765 43211',
+      address: '45, Commercial Street, Bangalore',
+      client_type: 'Family Law',
+      case_count: 0
+    },
+    {
+      id: 3,
+      full_name: 'Amit Patel',
+      email: 'amit.patel@lawmail.com',
+      phone: '+91-98765 43212',
+      address: '78, Jayanagar, Bangalore',
+      client_type: 'Contract',
+      case_count: 0
+    },
+    {
+      id: 4,
+      full_name: 'Neha Singh',
+      email: 'neha.singh@lawmail.com',
+      phone: '+91-98765 43213',
+      address: '12, Koramangala, Bangalore',
+      client_type: 'Criminal',
+      case_count: 0
+    },
+    {
+      id: 5,
+      full_name: 'Arjun Mehta',
+      email: 'arjun.mehta@lawmail.com',
+      phone: '+91-98765 43214',
+      address: '34, Whitefield, Bangalore',
+      client_type: 'Civil',
+      case_count: 0
+    },
+    {
+      id: 6,
+      full_name: 'Sneha Gupta',
+      email: 'sneha.gupta@lawmail.com',
+      phone: '+91-98765 43215',
+      address: '56, Electronic City, Bangalore',
+      client_type: 'Corporate',
+      case_count: 0
+    }
+  ];
+  localStorage.setItem(LS_CLIENTS, JSON.stringify(clients));
+
+  // --- 8 Cases ---
+  const cases = [
+    {
+      id: 1,
+      case_number: 'CASE-2024-001',
+      case_title: 'Property Dispute - Sunita Villa',
+      case_type: 'Property',
+      client_id: 1,
+      opponent_name: 'M/s Constructors Pvt. Ltd.',
+      court_name: 'High Court of Karnataka',
+      judge_name: 'Hon. Justice K. Reddy',
+      assigned_advocate: 'Adv. Mehta',
+      filing_date: '2024-01-15',
+      next_hearing_date: '2024-03-15',
+      case_status: 'ACTIVE',
+      description: 'Dispute over ownership of commercial property at MG Road, Bangalore.'
+    },
+    {
+      id: 2,
+      case_number: 'CASE-2024-002',
+      case_title: 'Custody Battle - Minors A & B',
+      case_type: 'Family Law',
+      client_id: 2,
+      opponent_name: 'Spouse: Raj Verma',
+      court_name: 'Family Court, Bangalore',
+      judge_name: 'Mrs. S. Iyer',
+      assigned_advocate: 'Adv. Verma',
+      filing_date: '2024-02-10',
+      next_hearing_date: '2024-04-01',
+      case_status: 'PENDING',
+      description: 'Child custody case involving two minors in a divorce proceeding.'
+    },
+    {
+      id: 3,
+      case_number: 'CASE-2024-003',
+      case_title: 'Contract Breach - Tech Ltd.',
+      case_type: 'Contract',
+      client_id: 3,
+      opponent_name: 'Tech Solutions Pvt. Ltd.',
+      court_name: 'Commercial Court, Bangalore',
+      judge_name: 'Hon. Judge Desai',
+      assigned_advocate: 'Adv. Patel',
+      filing_date: '2024-03-01',
+      next_hearing_date: '2024-05-10',
+      case_status: 'ACTIVE',
+      description: 'Breach of software development contract for enterprise platform.'
+    },
+    {
+      id: 4,
+      case_number: 'CASE-2024-004',
+      case_title: 'Assault Case - State vs. Ravi',
+      case_type: 'Criminal',
+      client_id: 4,
+      opponent_name: 'State of Karnataka',
+      court_name: 'Session Court, Bangalore',
+      judge_name: 'Hon. Judge Kumar',
+      assigned_advocate: 'Adv. Singh',
+      filing_date: '2024-01-20',
+      next_hearing_date: '2024-03-20',
+      case_status: 'HEARING',
+      description: 'Physical assault case under IPC Section 323.'
+    },
+    {
+      id: 5,
+      case_number: 'CASE-2024-005',
+      case_title: 'Civil Suit - Partition Property',
+      case_type: 'Civil',
+      client_id: 5,
+      opponent_name: 'Sister: Sunita Mehta',
+      court_name: 'Civil Court, Bangalore',
+      judge_name: 'Hon. Judge Rao',
+      assigned_advocate: 'Adv. Mehta',
+      filing_date: '2024-02-15',
+      next_hearing_date: '2024-04-15',
+      case_status: 'Under Review',
+      description: 'Suit for partition of inherited ancestral property.'
+    },
+    {
+      id: 6,
+      case_number: 'CASE-2024-006',
+      case_title: 'Merger Review - ABC Corp.',
+      case_type: 'Corporate',
+      client_id: 6,
+      opponent_name: 'XYZ Corp.',
+      court_name: 'National Company Law Tribunal',
+      judge_name: 'Hon. Judge B. Singh',
+      assigned_advocate: 'Adv. Gupta',
+      filing_date: '2024-03-10',
+      next_hearing_date: 'PENDING',
+      case_status: 'Under Review',
+      description: 'Review of proposed merger between ABC and XYZ corporations.'
+    },
+    {
+      id: 7,
+      case_number: 'CASE-2024-007',
+      case_title: 'Divorce Proceedings - Aisha Khan',
+      case_type: 'Family Law',
+      client_id: 2,
+      opponent_name: 'Spouse: Khan',
+      court_name: 'Family Court, Bangalore',
+      judge_name: 'Mrs. S. Iyer',
+      assigned_advocate: 'Adv. Verma',
+      filing_date: '2024-04-01',
+      next_hearing_date: '2024-05-01',
+      case_status: 'ACTIVE',
+      description: 'Divorce alimony and asset division case.'
+    },
+    {
+      id: 8,
+      case_number: 'CASE-2024-008',
+      case_title: 'Injury Claim - Two-Wheeler Accident',
+      case_type: 'Property',
+      client_id: 1,
+      opponent_name: 'Insurance Co. of India',
+      court_name: 'Motor Accidents Claims Tribunal',
+      judge_name: 'Hon. Judge Desai',
+      assigned_advocate: 'Adv. Mehta',
+      filing_date: '2024-05-01',
+      next_hearing_date: '2024-06-10',
+      case_status: 'PENDING',
+      description: 'Claim for personal injury in a two-wheeler accident on Outer Ring Road.'
+    }
+  ];
+  localStorage.setItem(LS_CASES, JSON.stringify(cases));
+
+  // --- 6 Hearings ---
+  const hearings = [
+    {
+      id: 1,
+      case_id: 1,
+      case_title: 'Property Dispute - Sunita Villa',
+      client_name: 'Rahul Sharma',
+      hearing_date: '2024-03-15',
+      hearing_time: '10:30',
+      court_room: 'Courtroom A',
+      judge: 'Hon. Justice K. Reddy',
+      purpose: 'Pre-trial hearing',
+      status: 'Upcoming'
+    },
+    {
+      id: 2,
+      case_id: 2,
+      case_title: 'Custody Battle - Minors A & B',
+      client_name: 'Priya Verma',
+      hearing_date: '2024-04-01',
+      hearing_time: '09:00',
+      court_room: 'Family Court Room 2',
+      judge: 'Mrs. S. Iyer',
+      purpose: 'Custody assessment',
+      status: 'Upcoming'
+    },
+    {
+      id: 3,
+      case_id: 4,
+      case_title: 'Assault Case - State vs. Ravi',
+      client_name: 'Neha Singh',
+      hearing_date: '2024-03-25',
+      hearing_time: '14:00',
+      court_room: 'Session Court Room 1',
+      judge: 'Hon. Judge Kumar',
+      purpose: 'Arguments',
+      status: 'Upcoming'
+    },
+    {
+      id: 4,
+      case_id: 1,
+      case_title: 'Property Dispute - Sunita Villa',
+      client_name: 'Rahul Sharma',
+      hearing_date: '2024-01-20',
+      hearing_time': '11:00',
+      court_room: 'High Court Courtroom A',
+      judge: 'Hon. Justice K. Reddy',
+      purpose: 'Final arguments',
+      status: 'Completed'
+    },
+    {
+      id: 5,
+      case_id: 2,
+      case_title: 'Custody Battle - Minors A & B',
+      client_name: 'Priya Verma',
+      hearing_date: '2024-02-15',
+      hearing_time: '10:30',
+      court_room: 'Family Court Room 2',
+      judge: 'Mrs. S. Iyer',
+      purpose: 'Interim order',
+      status: 'Completed'
+    },
+    {
+      id: 6,
+      case_id: 5,
+      case_title: 'Civil Suit - Partition Property',
+      client_name: 'Arjun Mehta',
+      hearing_date: '2024-04-15',
+      hearing_time: '02:00',
+      court_room: 'Civil Court Room 3',
+      judge: 'Hon. Judge Rao',
+      purpose: 'Final hearing',
+      status: 'Completed'
+    }
+  ];
+  localStorage.setItem(LS_HEARINGS, JSON.stringify(hearings));
+
+  // --- 8 Documents ---
+  const documents = [
+    {
+      id: 1,
+      case_id: 1,
+      original_name: 'Petition.pdf',
+      mime_type: 'application/pdf',
+      file_size: 2048,
+      stored_name: '1685000000-Petition.pdf',
+      uploaded_by: 'Rahul Sharma',
+      uploaded_at: '2024-01-20T10:30:00.000Z'
+    },
+    {
+      id: 2,
+      case_id: 1,
+      original_name: 'Affidavit.pdf',
+      mime_type: 'application/pdf',
+      file_size: 512,
+      stored_name: '1685000001-Affidavit.pdf',
+      uploaded_by: 'Rahul Sharma',
+      uploaded_at: '2024-01-25T14:00:00.000Z'
+    },
+    {
+      id: 3,
+      case_id: 2,
+      original_name: 'Evidence_Report.pdf',
+      mime_type: 'application/pdf',
+      file_size: 1024,
+      stored_name: '1685000002-Evidence_Report.pdf',
+      uploaded_by: 'Priya Verma',
+      uploaded_at: '2024-02-10T11:00:00.000Z'
+    },
+    {
+      id: 4,
+      case_id: 3,
+      original_name: 'Court_Order.pdf',
+      mime_type: 'application/pdf',
+      file_size: 750,
+      stored_name: '1685000003-Court_Order.pdf',
+      uploaded_by: 'Amit Patel',
+      uploaded_at: '2024-03-05T09:30:00.000Z'
+    },
+    {
+      id: 5,
+      case_id: 4,
+      original_name: 'Legal_Notice.pdf',
+      mime_type: 'application/pdf',
+      file_size: 300,
+      stored_name: '1685000004-Legal_Notice.pdf',
+      uploaded_by: 'Neha Singh',
+      uploaded_at: '2024-01-25T16:00:00.000Z'
+    },
+    {
+      id: 6,
+      case_id: 5,
+      original_name: 'Contract_Agreement.pdf',
+      mime_type: 'application/pdf',
+      file_size: 2048,
+      stored_name: '1685000005-Contract_Agreement.pdf',
+      uploaded_by: 'Arjun Mehta',
+      uploaded_at: '2024-03-10T15:00:00.000Z'
+    },
+    {
+      id: 7,
+      case_id: 3,
+      original_name: 'Case_Summary.pdf',
+      mime_type: 'application/pdf',
+      file_size: 1500,
+      stored_name: '1685000006-Case_Summary.pdf',
+      uploaded_by: 'Amit Patel',
+      uploaded_at: '2024-03-15T12:00:00.000Z'
+    },
+    {
+      id: 8,
+      case_id: 1,
+      original_name: 'Identity_Proof.pdf',
+      mime_type: 'application/pdf',
+      file_size: 250,
+      stored_name: '1685000007-Identity_Proof.pdf',
+      uploaded_by: 'Rahul Sharma',
+      uploaded_at: '2024-01-18T16:00:00.000Z'
+    }
+  ];
+  localStorage.setItem(LS_DOCUMENTS, JSON.stringify(documents));
 }
 
 // === Authentication ===
