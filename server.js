@@ -35,11 +35,7 @@ app.post('/login', (req, res) => {
   const user = authenticate(username, password);
   if (user) {
     // Set auth cookie for session persistence
-    res.cookie('lexdesk_auth', JSON.stringify(user), {
-      httpOnly: true,
-      maxAge: 24 * 60 * 60 * 1000, // 24 hours
-      sameSite: 'lax'
-    });
+    res.cookie('lexdesk_auth', JSON.stringify(user));
     return res.json({ success: true, user });
   }
   return res.status(401).json({ success: false, message: 'Invalid credentials' });
