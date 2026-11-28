@@ -44,7 +44,7 @@
                 </tr>
               </thead>
               <tbody>
-                <% const hearings = []; const scope = <%=> JSON.stringify(typeof scope !== 'undefined' && scope ? scope : 'upcoming') %>; const filtered = scope === 'all' ? hearings : hearings.filter(function(h) { return new Date(h.hearing_date) >= new Date(); }); %>
+                <% const hearings = []; const scope = typeof scope !== 'undefined' && scope ? scope : 'upcoming'; const filtered = scope === 'all' ? hearings : hearings.filter(function(h) { return new Date(h.hearing_date) >= new Date(); }); %>
                 <% if (filtered.length === 0) { %>
                   <tr><td colspan="7"><div class="empty-state">No hearings found. <a href="/hearings/new">Schedule one</a>.</div></td></tr>
                 <% } %>

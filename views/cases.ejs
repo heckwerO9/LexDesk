@@ -63,8 +63,8 @@
               </tr>
             </thead>
             <tbody>
-              <% const cases = []; const filtered = <%=> JSON.stringify((typeof search !== 'undefined' && search) ? cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) })); %>; %>
-              <% const displayCases = <%=> JSON.stringify((typeof status !== 'undefined' && status ? filtered.filter(function(c) { return c.case_status === status; }) : filtered)); %>; %>
+              <% const cases = []; const filtered = (typeof search !== 'undefined' && search) ? cases.filter(function(c) { return c.case_number.includes(search) || c.case_title.includes(search) || c.client_name.includes(search) || (c.court_name || '').includes(search) || (c.assigned_advocate || '').includes(search) }); %>; %>
+              <% const displayCases = (typeof status !== 'undefined' && status) ? filtered.filter(function(c) { return c.case_status === status; }) : filtered; %>; %>
               <% if (displayCases.length === 0) { %>
                 <tr>
                   <td colspan="8">
@@ -75,7 +75,6 @@
                   </td>
                 </tr>
               <% } %>
-              <% // displayCases.forEach(function (c) { %>
               <% displayCases.forEach(function (c) { %>
                 <tr>
                   <td>

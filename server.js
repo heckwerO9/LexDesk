@@ -3,6 +3,7 @@
 const express = require('express');
 const path = require('path');
 const cookieParser = require('cookie-parser');
+const { viewLocals } = require('./middleware');
 
 const app = express();
 
@@ -11,6 +12,7 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieParser()); // Add cookie parser
+app.use(viewLocals); // Add view locals (statusClass, formatDate, etc.)
 
 // EJS configuration
 app.set('view engine', 'ejs');
@@ -134,9 +136,15 @@ app.get('/', (req, res) => {
   return res.render('login', { title: 'LexDesk Login' });
 });
 
-// Search route
+// Search route - renders search page with optional query
 app.get('/search', (req, res) => {
-  return res.render('search', { title: 'Search Results' });
+  const q = req.query.q || '';
+  return res.render('search', { 
+    title: 'Search Results', 
+    q: q,
+    cases: [],
+    clients: []
+  });
 });
 
 // Logout route - clear auth cookie

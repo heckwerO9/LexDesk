@@ -1,98 +1,186 @@
-<%- include('partials/shell-start') %>
-
-<div class="page-actions">
-  <div>
-    <h2>Global Search</h2>
-    <div class="sub"><%= q ? totalResults + ' result' + (totalResults === 1 ? '' : 's') + ' for "' + q + '"' : 'Search across cases and clients' %></div>
-  </div>
-</div>
-
-<div class="card mb-2">
-  <div class="card-body">
-    <form method="get" action="/search" class="filter-bar" style="border: none; padding: 0; background: transparent;">
-      <div class="filter-field" style="flex: 1;">
-        <label for="q">Search term</label>
-        <input id="q" type="text" name="q" value="<%= q %>" placeholder="Case number, title, client name, email, phone…" autofocus>
-      </div>
-      <div class="action-group">
-        <button class="btn btn-primary" type="submit">Search</button>
-        <% if (q) { %><a class="btn btn-secondary" href="/search">Clear</a><% } %>
-      </div>
-    </form>
-  </div>
-</div>
-
-<% if (!q) { %>
-  <div class="card">
-    <div class="empty-state">
-      Enter a search term above to find cases and clients.
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Global Search</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="page-actions">
+    <div>
+      <h2>Global Search</h2>
+      <div class="sub"><%= q ? totalResults + ' result' + (totalResults === 1 ? '' : 's') + ' for "' + q + '"' : 'Search across cases and clients' %></div>
     </div>
   </div>
-<% } else { %>
-  <div class="grid-2-even">
+
+  <div class="card mb-2">
+    <div class="card-body">
+      <form method="get" action="/search" class="filter-bar" style="border: none; padding: 0; background: transparent;">
+        <div class="filter-field" style="flex: 1;">
+          <label for="q">Search term</label>
+          <input id="q" type="text" name="q" value="<%= q %>" placeholder="Case number, title, client name, email, phone…" autofocus>
+        </div>
+        <div class="action-group">
+          <button class="btn btn-primary" type="submit">Search</button>
+          <% if (q) { %><a class="btn btn-secondary" href="/search">Clear</a><% } %>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <% if (!q) { %>
     <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Cases</div>
-          <div class="card-sub"><%= cases.length %> matching case<%= cases.length === 1 ? '' : 's' %></div>
+      <div class="empty-state">
+        Enter a search term above to find cases and clients.
+      </div>
+    </div>
+  <% } else { %>
+    <div class="grid-2-even">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Cases</div>
+            <div class="card-sub"><%= cases.length %> matching case<%= cases.length === 1 ? '' : 's' %></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data" style="min-width: 0;">
+            <thead><tr><th>Case</th><th>Client</th><th>Status</th><th></th></tr></thead>
+            <tbody>
+              <% if (cases.length === 0) { %>
+                <tr><td colspan="4"><div class="empty-state">No matching cases.</div></td></tr>
+              <% } %>
+              <% cases.forEach(function (c) { %>
+                <tr>
+                  <td>
+                    <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
+                    <div class="cell-sub mono"><%= c.case_number %></div>
+                  </td>
+                  <td><%= c.client_name %></td>
+                  <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
+                  <td class="text-right"><a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>">Open</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table class="data" style="min-width: 0;">
-          <thead><tr><th>Case</th><th>Client</th><th>Status</th><th></th></tr></thead>
-          <tbody>
-            <% if (cases.length === 0) { %>
-              <tr><td colspan="4"><div class="empty-state">No matching cases.</div></td></tr>
-            <% } %>
-            <% // cases forEach(function (c) { %>
-              <tr>
-                <td>
-                  <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
-                  <div class="cell-sub mono"><%= c.case_number %></div>
-                </td>
-                <td><%= c.client_name %></td>
-                <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
-                <td class="text-right"><a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>">Open</a></td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
-      </div>
-    </div>
 
-    <div class="card">
-      <div class="card-header">
-        <div>
-          <div class="card-title">Clients</div>
-          <div class="card-sub"><%= clients.length %> matching client<%= clients.length === 1 ? '' : 's' %></div>
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Clients</div>
+            <div class="card-sub"><%= clients.length %> matching client<%= clients.length === 1 ? '' : 's' %></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data" style="min-width: 0;">
+            <thead><tr><th>Client</th><th>Contact</th><th>Cases</th><th></th></tr></thead>
+            <tbody>
+              <% if (clients.length === 0) { %>
+                <tr><td colspan="4"><div class="empty-state">No matching clients.</div></td></tr>
+              <% } %>
+              <% clients.forEach(function (cl) { %>
+                <tr>
+                  <td>
+                    <div class="cell-main"><%= cl.full_name %></div>
+                    <div class="cell-sub"><%= cl.client_type %></div>
+                  </td>
+                  <td><%= cl.email || '—' %></td>
+                  <td><%= cl.phone || '—' %></td>
+                  <td><span class="badge badge-role"><%= cl.case_count %></span></td>
+                  <td class="text-right"><a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Open</a></td>
+                </tr>
+              <% }); %>
+            </tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table class="data" style="min-width: 0;">
-          <thead><tr><th>Client</th><th>Contact</th><th>Cases</th><th></th></tr></thead>
-          <tbody>
-            <% if (clients.length === 0) { %>
-              <tr><td colspan="4"><div class="empty-state">No matching clients.</div></td></tr>
-            <% } %>
-            <% clients.forEach(function (cl) { %>
-              <tr>
-                <td>
-                  <div class="cell-main"><%= cl.full_name %></div>
-                  <div class="cell-sub"><%= cl.client_type %></div>
-                </td>
-                <td>
-                  <div><%= cl.email || '—' %></div>
-                  <div class="cell-sub"><%= cl.phone || '—' %></div>
-                </td>
-                <td><span class="badge badge-role"><%= cl.case_count %></span></td>
-                <td class="text-right"><a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Open</a></td>
-              </tr>
-            <% }); %>
-          </tbody>
-        </table>
-      </div>
     </div>
-  </div>
-<% } %>
+  <% } %>
 
-<%- include('partials/shell-end') %>
+  <script>
+    // Search results handled client-side via localStorage
+    // On page load, search for the query term if present
+    document.addEventListener('DOMContentLoaded', function() {
+      const urlParams = new URLSearchParams(window.location.search);
+      const searchTerm = urlParams.get('q') || '';
+      if (searchTerm) {
+        // Client-side search using localStorage
+        const storedCases = JSON.parse(localStorage.getItem('lexdesk_cases') || '[]');
+        const storedClients = JSON.parse(localStorage.getItem('lexdesk_clients') || '[]');
+        
+        const searchLower = searchTerm.toLowerCase();
+        const matchingCases = storedCases.filter(function(c) {
+          return (
+            (c.case_number && c.case_number.toLowerCase().includes(searchLower)) ||
+            (c.case_title && c.case_title.toLowerCase().includes(searchLower)) ||
+            (c.client_name && c.client_name.toLowerCase().includes(searchLower))
+          );
+        });
+        
+        const matchingClients = storedClients.filter(function(cl) {
+          return (
+            (cl.full_name && cl.full_name.toLowerCase().includes(searchLower)) ||
+            (cl.email && cl.email.toLowerCase().includes(searchLower)) ||
+            (cl.phone && cl.phone.toLowerCase().includes(searchLower))
+          );
+        });
+        
+        // Update the page with search results
+        // Update cases count and table
+        const casesCountDiv = document.querySelector('.card-sub');
+        if (casesCountDiv) {
+          casesCountDiv.innerText = matchingCases.length + ' matching case' + (matchingCases.length === 1 ? '' : 's');
+        }
+        
+        // Update the cases table body
+        const casesTableBody = document.querySelector('.data tbody');
+        if (casesTableBody) {
+          casesTableBody.innerHTML = '';
+          matchingCases.forEach(function(c) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>
+                <div class="cell-main"><a href="/cases/<%= c.id %>"><%= c.case_title %></a></div>
+                <div class="cell-sub mono"><%= c.case_number %></div>
+              </td>
+              <td><%= c.client_name || '—' %></td>
+              <td><span class="<%= statusClass(c.case_status) %>"><%= c.case_status %></span></td>
+              <td class="text-right"><a class="btn btn-secondary btn-sm" href="/cases/<%= c.id %>">Open</a></td>
+            `;
+            casesTableBody.appendChild(row);
+          });
+        }
+        
+        // Update clients count and table
+        const clientsCountDiv = document.querySelector('.card-sub', document.querySelector('.card')[1]);
+        if (clientsCountDiv) {
+          clientsCountDiv.innerText = matchingClients.length + ' matching client' + (matchingClients.length === 1 ? '' : 's');
+        }
+        
+        const clientsTableBody = document.querySelectorAll('.data tbody')[1];
+        if (clientsTableBody) {
+          clientsTableBody.innerHTML = '';
+          matchingClients.forEach(function(cl) {
+            const row = document.createElement('tr');
+            row.innerHTML = `
+              <td>
+                <div class="cell-main"><%= cl.full_name %></div>
+                <div class="cell-sub"><%= cl.client_type %></div>
+              </td>
+              <td><%= cl.email || '—' %></td>
+              <td><%= cl.phone || '—' %></td>
+              <td><span class="badge badge-role"><%= cl.case_count %></span></td>
+              <td class="text-right"><a class="btn btn-secondary btn-sm" href="/clients/<%= cl.id %>/edit">Open</a></td>
+            `;
+            clientsTableBody.appendChild(row);
+          });
+        }
+      }
+    });
+  </script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
