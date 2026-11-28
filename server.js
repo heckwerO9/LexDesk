@@ -139,11 +139,13 @@ app.get('/', (req, res) => {
 // Search route - renders search page with optional query
 app.get('/search', (req, res) => {
   const q = req.query.q || '';
+  const safeUser = req.cookies.lexdesk_auth ? JSON.parse(req.cookies.lexdesk_auth) : { role: 'ADMIN', fullName: 'Admin User' };
   return res.render('search', { 
     title: 'Search Results', 
     q: q,
     cases: [],
-    clients: []
+    clients: [],
+    user: safeUser
   });
 });
 
